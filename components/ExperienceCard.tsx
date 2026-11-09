@@ -32,7 +32,7 @@ export default function ExperienceCard({ experience }: Props) {
               key={i}
               height={32}
               width={32}
-              className="h-8 w-8 lg:h-12 lg:w-12 rounded-full object-contain"
+              className="h-8 w-8 rounded-full object-contain"
               src={urlForImage(technology.image).url()}
               alt="Experience"
             />

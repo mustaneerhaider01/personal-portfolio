@@ -28,7 +28,7 @@ export default function Skills({ skills }: Props) {
         whileInView={{ x: 0, opacity: 1 }}
         transition={{ duration: 1.2 }}
         viewport={{ once: true }}
-        className="grid grid-cols-4 gap-5"
+        className="grid grid-cols-4 gap-5 pt-14"
       >
         {skills?.map((skill) => (
           <SkillItem key={skill._id} skill={skill} />
