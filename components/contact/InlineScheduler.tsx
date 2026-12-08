@@ -27,7 +27,7 @@ export function InlineScheduler() {
   };
 
   return (
-    <div className="rounded-[1.5rem] border border-line bg-ink-2 p-6 @2xl:p-7" data-testid="inline-scheduler">
+    <div className="rounded-3xl border border-line bg-ink-2 p-6 @2xl:p-7" data-testid="inline-scheduler">
       <div className="flex flex-col gap-5 @2xl:flex-row @2xl:items-center @2xl:justify-between">
         <div>
           <p className="flex items-center gap-2.5 font-display text-xl font-semibold @2xl:text-2xl">
@@ -38,7 +38,12 @@ export function InlineScheduler() {
           </p>
         </div>
         {status !== "open" && (
-          <button type="button" onClick={show} disabled={status === "loading"} className="btn-primary shrink-0 px-6 py-3.5">
+          <button
+            type="button"
+            onClick={show}
+            disabled={status === "loading"}
+            className="btn-primary shrink-0 px-6 py-3.5"
+          >
             {status === "loading" && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
             Show available times
           </button>
@@ -47,7 +52,7 @@ export function InlineScheduler() {
       <div
         ref={hostRef}
         aria-live="polite"
-        className={status === "idle" ? "hidden" : "mt-6 min-h-[680px] overflow-hidden rounded-2xl bg-white"}
+        className={status === "idle" ? "hidden" : "mt-6 min-h-170 overflow-hidden rounded-2xl bg-white"}
       />
     </div>
   );

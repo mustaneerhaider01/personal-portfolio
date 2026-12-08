@@ -1,18 +1,10 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
-import { CHAT_LIMITS, type ChatMessage, type FaqChip } from "@/lib/chat/types";
+import { CHAT_LIMITS, type ChatMessage } from "@/lib/chat/types";
+import type { Faq } from "@/lib/content";
 import { scrollToElement } from "@/lib/smooth-scroll";
 
 type Status = "idle" | "streaming" | "error";
@@ -24,14 +16,14 @@ type ChatContextValue = {
   /** Open the panel and send a question to the model. */
   ask: (question: string) => void;
   /** Answer a suggested question locally, without calling the model. */
-  askFaq: (faq: FaqChip) => void;
+  askFaq: (faq: Faq) => void;
   /** Open the panel and focus the input. */
   openAndFocus: (draft?: string) => void;
   messages: ChatMessage[];
   status: Status;
   stop: () => void;
   reset: () => void;
-  faqs: FaqChip[];
+  faqs: Faq[];
   draft: string;
   setDraft: (value: string) => void;
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
@@ -43,7 +35,15 @@ const ChatContext = createContext<ChatContextValue | null>(null);
 const STORAGE_KEY = "mh-chat-v1";
 const MOBILE_QUERY = "(max-width: 47.99rem)";
 
-const uid = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Math.random()));
+const uid = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Math.random());
+
+/** sessionStorage is editable by anyone with devtools: only restore well-formed messages. */
+function isChatMessage(value: unknown): value is ChatMessage {
+  if (typeof value !== "object" || value === null) return false;
+  const { id, role, content } = value as Record<string, unknown>;
+  return typeof id === "string" && (role === "user" || role === "assistant") && typeof content === "string";
+}
 
 export function useChat(): ChatContextValue {
   const context = useContext(ChatContext);
@@ -51,7 +51,7 @@ export function useChat(): ChatContextValue {
   return context;
 }
 
-export function ChatProvider({ faqs, children }: { faqs: FaqChip[]; children: ReactNode }) {
+export function ChatProvider({ faqs, children }: { faqs: Faq[]; children: ReactNode }) {
   const [open, setOpenState] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [status, setStatus] = useState<Status>("idle");
@@ -72,7 +72,7 @@ export function ChatProvider({ faqs, children }: { faqs: FaqChip[]; children: Re
     try {
       const saved = sessionStorage.getItem(STORAGE_KEY);
       const parsed = saved ? (JSON.parse(saved) as unknown) : null;
-      return Array.isArray(parsed) ? (parsed as ChatMessage[]).slice(-30) : [];
+      return Array.isArray(parsed) ? parsed.filter(isChatMessage).slice(-30) : [];
     } catch {
       return [];
     }
@@ -119,12 +119,6 @@ export function ChatProvider({ faqs, children }: { faqs: FaqChip[]; children: Re
       document.documentElement.style.overflow = "";
       if (main) main.inert = false;
     };
-  }, [open]);
-
-  // Keep the 3D canvas and any layout-dependent code in sync while the page width animates.
-  useEffect(() => {
-    const id = window.setTimeout(() => window.dispatchEvent(new Event("resize")), 520);
-    return () => window.clearTimeout(id);
   }, [open]);
 
   useEffect(() => {
@@ -189,7 +183,9 @@ export function ChatProvider({ faqs, children }: { faqs: FaqChip[]; children: Re
       abortRef.current = controller;
       const append = (chunk: string) =>
         setMessages((current) =>
-          current.map((message) => (message.id === assistantId ? { ...message, content: message.content + chunk } : message)),
+          current.map((message) =>
+            message.id === assistantId ? { ...message, content: message.content + chunk } : message,
+          ),
         );
 
       try {
@@ -216,7 +212,7 @@ export function ChatProvider({ faqs, children }: { faqs: FaqChip[]; children: Re
         }
         setStatus("idle");
       } catch (error) {
-        if ((error as Error).name === "AbortError") {
+        if (error instanceof DOMException && error.name === "AbortError") {
           setStatus("idle");
         } else {
           append("I couldn't reach the server. Check your connection and try again.");
@@ -233,13 +229,13 @@ export function ChatProvider({ faqs, children }: { faqs: FaqChip[]; children: Re
   );
 
   const askFaq = useCallback(
-    (faq: FaqChip) => {
+    (faq: Faq) => {
       const saved = takeSaved();
       setOpenState(true);
       setMessages((current) => [
         ...saved,
         ...current,
-      { id: uid(), role: "user", content: faq.question },
+        { id: uid(), role: "user", content: faq.question },
         { id: uid(), role: "assistant", content: faq.answer, local: true },
       ]);
     },
@@ -247,26 +243,29 @@ export function ChatProvider({ faqs, children }: { faqs: FaqChip[]; children: Re
   );
 
   /** Follow an internal link from the chat: "#section", "/#section" or a page path like "/contact". */
-  const goToAnchor = useCallback((href: string) => {
-    const isMobile = window.matchMedia(MOBILE_QUERY).matches;
-    if (isMobile) setOpenState(false);
-    const onHome = window.location.pathname === "/";
-    const hash = href.startsWith("#") ? href : onHome && href.startsWith("/#") ? href.slice(1) : null;
-    if (!hash) {
-      router.push(href);
-      return;
-    }
-    const target = document.querySelector(hash);
-    if (!target) return;
-    // Wait for the panel to close on phones so the page can scroll again.
-    window.setTimeout(
-      () => {
-        scrollToElement(target);
-        history.replaceState(null, "", hash);
-      },
-      isMobile ? 60 : 0,
-    );
-  }, [router]);
+  const goToAnchor = useCallback(
+    (href: string) => {
+      const isMobile = window.matchMedia(MOBILE_QUERY).matches;
+      if (isMobile) setOpenState(false);
+      const onHome = window.location.pathname === "/";
+      const hash = href.startsWith("#") ? href : onHome && href.startsWith("/#") ? href.slice(1) : null;
+      if (!hash) {
+        router.push(href);
+        return;
+      }
+      const target = document.querySelector(hash);
+      if (!target) return;
+      // Wait for the panel to close on phones so the page can scroll again.
+      window.setTimeout(
+        () => {
+          scrollToElement(target);
+          history.replaceState(null, "", hash);
+        },
+        isMobile ? 60 : 0,
+      );
+    },
+    [router],
+  );
 
   const value = useMemo<ChatContextValue>(
     () => ({

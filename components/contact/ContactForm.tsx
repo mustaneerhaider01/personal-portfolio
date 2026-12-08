@@ -1,8 +1,9 @@
 "use client";
 
 import { ArrowUpRight, Check, LoaderCircle } from "lucide-react";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useState, type ReactNode } from "react";
 
+import { SEND_DETAILS_LABEL } from "@/lib/copy";
 import { cn } from "@/lib/utils";
 
 type Field = "name" | "email" | "message";
@@ -11,8 +12,8 @@ type State =
   | { status: "success" }
   | { status: "error"; message: string; fieldErrors?: Partial<Record<Field, string>> };
 
-export const BUDGETS = ["Under $1K", "$1K – $5K", "$5K – $15K", "$15K+", "Not sure yet"] as const;
-export const TIMELINES = ["ASAP", "Within 1 month", "1–3 months", "Just exploring"] as const;
+const BUDGETS = ["Under $1K", "$1K – $5K", "$5K – $15K", "$15K+", "Not sure yet"];
+const TIMELINES = ["ASAP", "Within 1 month", "1–3 months", "Just exploring"];
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -69,14 +70,19 @@ async function send(_: State, formData: FormData): Promise<State> {
   }
 }
 
-export function ContactForm({ needs }: { needs: string[] }) {
+export function ContactForm({
+  needs,
+}: {
+  /** Options for "What do you need?": the services' short titles plus "Something else". */
+  needs: string[];
+}) {
   const [state, action, pending] = useActionState(send, { status: "idle" });
   const [formKey, setFormKey] = useState(0);
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
 
   if (state.status === "success") {
     return (
-      <div className="flex min-h-[24rem] flex-col items-start justify-center gap-4 p-8 @2xl:p-10" role="status">
+      <div className="flex min-h-96 flex-col items-start justify-center gap-4 p-8 @2xl:p-10" role="status">
         <span className="grid size-12 place-items-center rounded-full bg-moss/15 text-moss">
           <Check className="size-5" aria-hidden />
         </span>
@@ -129,7 +135,12 @@ export function ContactForm({ needs }: { needs: string[] }) {
       </div>
 
       <Field label="Company">
-        <input name="company" autoComplete="organization" placeholder="Company or project name" className="contact-input" />
+        <input
+          name="company"
+          autoComplete="organization"
+          placeholder="Company or project name"
+          className="contact-input"
+        />
       </Field>
 
       <Choices legend="What do you need?" name="needs" type="checkbox" options={needs} />
@@ -159,7 +170,7 @@ export function ContactForm({ needs }: { needs: string[] }) {
         </p>
         <button type="submit" className="btn-primary px-6 py-3.5" disabled={pending}>
           {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
-          {pending ? "Sending…" : "Send project details"}
+          {pending ? "Sending…" : SEND_DETAILS_LABEL}
           {!pending && <ArrowUpRight className="size-4" aria-hidden />}
         </button>
       </div>
@@ -176,7 +187,7 @@ function Field({
   label: string;
   required?: boolean;
   error?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <label className="grid gap-2.5">

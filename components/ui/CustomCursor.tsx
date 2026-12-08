@@ -12,11 +12,13 @@ import { useEffect, useRef } from "react";
  *  - text inputs / textareas    → custom cursor hides, native I-beam returns
  *
  * Only on fine pointers (mouse / trackpad) without reduced motion. Positions are
- * written straight to the DOM in a rAF loop, so React never re-renders per frame.
+ * written straight to the DOM in a rAF loop, so React never re-renders per frame;
+ * the loop sleeps once the ring has caught up and wakes on the next pointer event.
  */
 
 const INTERACTIVE = "a, button, [role='button'], summary, label[for], select, [role='option'], [data-spotlight]";
-const TEXT_ENTRY = "input:not([type='checkbox']):not([type='radio']):not([type='submit']), textarea, [contenteditable='true']";
+const TEXT_ENTRY =
+  "input:not([type='checkbox']):not([type='radio']):not([type='submit']), textarea, [contenteditable='true']";
 
 type Mode = "default" | "hover" | "label" | "text";
 
@@ -40,7 +42,14 @@ export function CustomCursor() {
     let mode: Mode = "default";
     let visible = false;
     let pressed = false;
-    let last = performance.now();
+    let last = 0;
+
+    /** Start the loop if it's asleep. */
+    const wake = () => {
+      if (!active || frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
 
     const setMode = (next: Mode, text = "") => {
       if (next === mode && label.textContent === text) return;
@@ -67,6 +76,7 @@ export function CustomCursor() {
         pos.y = target.y;
         setVisible(true);
       }
+      wake();
     };
 
     const onOver = (event: PointerEvent) => {
@@ -85,10 +95,12 @@ export function CustomCursor() {
     const onDown = () => {
       pressed = true;
       ring.dataset.pressed = "true";
+      wake();
     };
     const onUp = () => {
       pressed = false;
       ring.dataset.pressed = "false";
+      wake();
     };
 
     const tick = (now: number) => {
@@ -110,6 +122,13 @@ export function CustomCursor() {
       ring.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%) rotate(${angle}deg) scale(${(1 + stretch) * press}, ${(1 - stretch * 0.45) * press})`;
       label.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`;
       dot.style.transform = `translate3d(${target.x}px, ${target.y}px, 0) translate(-50%, -50%)`;
+      // Caught up: snap to the pointer (this frame drew the ring unstretched) and sleep.
+      if (Math.abs(dx) < 0.1 && Math.abs(dy) < 0.1) {
+        pos.x = target.x;
+        pos.y = target.y;
+        frame = 0;
+        return;
+      }
       frame = requestAnimationFrame(tick);
     };
 
@@ -122,8 +141,7 @@ export function CustomCursor() {
       document.addEventListener("pointerout", onLeave, { passive: true });
       window.addEventListener("pointerdown", onDown, { passive: true });
       window.addEventListener("pointerup", onUp, { passive: true });
-      last = performance.now();
-      frame = requestAnimationFrame(tick);
+      wake();
     };
 
     const stop = () => {
@@ -136,6 +154,7 @@ export function CustomCursor() {
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
       cancelAnimationFrame(frame);
+      frame = 0;
       setVisible(false);
     };
 

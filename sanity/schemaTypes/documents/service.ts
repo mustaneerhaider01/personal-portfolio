@@ -1,12 +1,8 @@
 import { RocketIcon } from "@sanity/icons/Rocket";
 import { defineArrayMember, defineField, defineType } from "sanity";
 
-export const SERVICE_ICONS = [
-  { title: "Web & mobile apps", value: "apps" },
-  { title: "AI agents", value: "agent" },
-  { title: "RAG applications", value: "rag" },
-  { title: "LLM integrations", value: "llm" },
-] as const;
+import { apiVersion } from "../../env";
+import { SERVICE_ICONS } from "../../lib/options";
 
 export const serviceType = defineType({
   name: "service",
@@ -47,7 +43,20 @@ export const serviceType = defineType({
       group: "card",
       title: "Icon",
       type: "string",
+      description: "Also sets the page URL and the hero deck card, so each service needs its own.",
       options: { list: [...SERVICE_ICONS], layout: "radio" },
+      validation: (rule) =>
+        rule.required().custom(async (icon, context) => {
+          if (!icon) return true;
+          const id = context.document?._id.replace(/^drafts\./, "") ?? "";
+          const taken = await context
+            .getClient({ apiVersion })
+            .fetch<number>('count(*[_type == "service" && icon == $icon && !(_id in [$id, "drafts." + $id])])', {
+              icon,
+              id,
+            });
+          return taken === 0 || "Another service already uses this icon.";
+        }),
     }),
     defineField({
       name: "order",

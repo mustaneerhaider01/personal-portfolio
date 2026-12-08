@@ -24,7 +24,6 @@ const instrument = Instrument_Serif({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  applicationName: "Mustaneer Haider",
   formatDetection: { telephone: false },
   robots: { index: true, follow: true, "max-image-preview": "large" },
 };

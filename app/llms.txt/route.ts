@@ -1,7 +1,7 @@
 import { currentExperience, getSiteContent, groupSkills } from "@/lib/content";
 import { siteDescription } from "@/lib/seo";
 import { CALENDLY_URL, SITE_URL } from "@/lib/site";
-import { excerpt, formatMonthYear } from "@/lib/utils";
+import { excerpt, formatMonthYear, withArticle } from "@/lib/utils";
 
 export const dynamic = "force-static";
 
@@ -17,7 +17,7 @@ export async function GET() {
     `> ${siteDescription(content)}`,
     "",
     [
-      `${profile.name} is ${/^[aeiou]/i.test(profile.role) ? "an" : "a"} ${profile.role}${current ? `, currently ${current.jobTitle} at ${current.company}` : ""}.`,
+      `${profile.name} is ${withArticle(profile.role)}${current ? `, currently ${current.jobTitle} at ${current.company}` : ""}.`,
       profile.location ? `Based in ${profile.location}.` : "",
       profile.availableForWork === false ? "Not currently taking new projects." : "Available for new projects.",
     ]
@@ -30,7 +30,9 @@ export async function GET() {
     "",
     "## Projects",
     "",
-    ...projects.map((project) => `- [${project.title}](${SITE_URL}/projects/${project.slug}): ${excerpt(project.summary, 200)}`),
+    ...projects.map(
+      (project) => `- [${project.title}](${SITE_URL}/projects/${project.slug}): ${excerpt(project.summary, 200)}`,
+    ),
     "",
     "## Experience",
     "",
@@ -43,7 +45,9 @@ export async function GET() {
     "",
     "## Skills",
     "",
-    ...groupSkills(content.skills).map((group) => `- ${group.label}: ${group.skills.map((skill) => skill.title).join(", ")}`),
+    ...groupSkills(content.skills).map(
+      (group) => `- ${group.label}: ${group.skills.map((skill) => skill.title).join(", ")}`,
+    ),
     "",
     "## Contact",
     "",

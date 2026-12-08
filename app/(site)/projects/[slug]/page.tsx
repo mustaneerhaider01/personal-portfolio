@@ -3,14 +3,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { AskAboutProject } from "@/components/chat/AskAboutProject";
+import { AskButton } from "@/components/chat/AskButton";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { JsonLd } from "@/components/ui/JsonLd";
 import { Reveal } from "@/components/ui/Reveal";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { splitWords } from "@/components/ui/SplitWords";
-import { JsonLd } from "@/components/ui/JsonLd";
 import { getProjectBySlug, getSiteContent } from "@/lib/content";
 import { projectJsonLd } from "@/lib/seo";
-import { excerpt } from "@/lib/utils";
+import { excerpt, pad2, paragraphs } from "@/lib/utils";
 
 export async function generateStaticParams() {
   const { projects } = await getSiteContent();
@@ -51,46 +52,25 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
   const next = content.projects[(index + 1) % content.projects.length];
   const host = project.linkToBuild ? new URL(project.linkToBuild).hostname.replace(/^www\./, "") : null;
   const isRepo = host === "github.com";
-  const paragraphs = project.summary
-    .split(/\n{2,}/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
 
   return (
-    <article className="pt-[var(--header-h)]">
+    <article className="pt-(--header-h)">
       <JsonLd data={projectJsonLd(content, project)} />
 
       <header className="container-page pt-10 pb-12 @4xl:pt-16 @4xl:pb-16">
         <Reveal y={12}>
-          <nav aria-label="Breadcrumb" className="mb-10">
-            <ol className="flex items-center gap-2 font-mono text-xs text-dim">
-              <li>
-                <Link href="/" className="hover:text-paper">
-                  Home
-                </Link>
-              </li>
-              <li aria-hidden>/</li>
-              <li>
-                <Link href="/#work" className="hover:text-paper">
-                  Work
-                </Link>
-              </li>
-              <li aria-hidden>/</li>
-              <li aria-current="page" className="truncate text-mist">
-                {project.title}
-              </li>
-            </ol>
-          </nav>
+          <Breadcrumbs
+            variant="compact"
+            reveal={false}
+            items={[{ label: "Home", href: "/" }, { label: "Work", href: "/#work" }, { label: project.title }]}
+          />
         </Reveal>
         <div className="grid gap-8 @5xl:grid-cols-[minmax(0,1fr)_auto] @5xl:items-end">
           <div>
             <p data-reveal className="eyebrow mb-5">
-              <span className="text-ember">{String(index + 1).padStart(2, "0")}</span> / Case study
+              <span className="text-ember">{pad2(index + 1)}</span> / Case study
             </p>
-            <h1
-              data-reveal="words"
-              className="text-[clamp(2.5rem,1.1rem_+_3.6cqi,4.25rem)] leading-[1.02] font-bold tracking-[-0.04em] text-balance"
-            >
+            <h1 data-reveal="words" className="heading-display">
               {splitWords(project.title)}
             </h1>
           </div>
@@ -106,12 +86,12 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
 
       {project.image?.asset && (
         <Reveal className="container-page">
-          <div className="relative aspect-[16/9] overflow-hidden rounded-[2rem] border border-line bg-ink-3 @4xl:aspect-[21/10]">
+          <div className="relative aspect-video overflow-hidden rounded-4xl border border-line bg-ink-3 @4xl:aspect-21/10">
             <SanityImage
               src={project.image}
               alt={project.image.alt ?? `Screenshot of ${project.title}`}
               fill
-              priority
+              preload
               sizes="(min-width: 1280px) 1184px, 100vw"
               className="object-cover object-top"
               placeholder={project.image.asset.metadata?.lqip ? "blur" : "empty"}
@@ -125,18 +105,18 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
           <h2 data-reveal className="eyebrow mb-6">
             Overview
           </h2>
-          {paragraphs.map((paragraph, i) => (
+          {paragraphs(project.summary).map((paragraph, i) => (
             <p
               key={i}
               data-reveal
-              style={{ "--d": `${0.08 + i * 0.08}s` } as React.CSSProperties}
+              style={{ "--d": `${0.08 + i * 0.08}s` }}
               className="mb-5 text-lg leading-relaxed text-paper/85 @2xl:text-xl"
             >
               {paragraph}
             </p>
           ))}
         </div>
-        <Reveal delay={0.1} as="section">
+        <Reveal delay={0.1}>
           <dl className="card divide-y divide-line">
             {project.technologies.length > 0 && (
               <div className="p-6">
@@ -152,12 +132,12 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
                 </dd>
               </div>
             )}
-            {host && (
+            {project.linkToBuild && host && (
               <div className="p-6">
                 <dt className="eyebrow mb-2">{isRepo ? "Source" : "Live"}</dt>
                 <dd>
                   <a
-                    href={project.linkToBuild ?? undefined}
+                    href={project.linkToBuild}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="link-underline break-all text-ember"
@@ -172,7 +152,12 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
                 <Sparkles className="size-3.5 text-ember" aria-hidden /> Curious?
               </dt>
               <dd>
-                <AskAboutProject title={project.title} />
+                <AskButton
+                  question={`Tell me more about the ${project.title} project. What was challenging, and what did it involve?`}
+                  className="text-left text-sm text-paper/85 underline decoration-ember/50 underline-offset-4 transition-colors hover:text-ember"
+                >
+                  Ask the AI assistant about {project.title}
+                </AskButton>
               </dd>
             </div>
           </dl>

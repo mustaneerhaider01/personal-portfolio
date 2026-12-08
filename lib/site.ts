@@ -1,4 +1,6 @@
-/** Site-wide constants that don't live in Sanity. */
+/** Site-wide constants: URLs, routes and settings that aren't content. Copy lives in Sanity. */
+
+import type { SERVICE_ICONS } from "@/sanity/lib/options";
 
 function resolveSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
@@ -17,50 +19,26 @@ export const CALENDLY_URL = "https://calendly.com/mustaneerhaiderdev/30min";
 export const CV_PATH = "/cv.pdf";
 export const cvFileName = (name: string) => `${name.trim().replace(/\s+/g, "-")}-CV.pdf`;
 
+export const CONTACT_PATH = "/contact";
+
 /** Primary navigation: home-page sections, plus Contact, which is its own page. */
 export const NAV_ITEMS = [
   { id: "about", label: "About", href: "/#about" },
   { id: "services", label: "Services", href: "/#services" },
   { id: "work", label: "Work", href: "/#work" },
   { id: "experience", label: "Experience", href: "/#experience" },
-  { id: "contact", label: "Contact", href: "/contact" },
+  { id: "contact", label: "Contact", href: CONTACT_PATH },
 ] as const;
 
-export const CONTACT_PATH = "/contact";
-/** Shown on the contact page's local-time line. */
+/** Shown on the local-time lines (contact page and footer). */
 export const TIME_ZONE = { id: "Asia/Karachi", label: "PKT (UTC+5)" } as const;
 
-export type ServiceIcon = "apps" | "agent" | "rag" | "llm";
+export type ServiceIcon = (typeof SERVICE_ICONS)[number]["value"];
 
-/** URL of each service's page (/services/[slug]). Routes stay in code; the content lives in Sanity. */
+/** URL of each service's page (/services/[slug]), by the service's icon. Routes stay in code. */
 export const SERVICE_SLUGS: Record<ServiceIcon, string> = {
   apps: "web-mobile-app-development",
   agent: "ai-agent-development",
   rag: "rag-development",
   llm: "llm-integration",
-};
-
-/** A service, all of it edited in Sanity: its home card and its own page. */
-export type Service = {
-  _id: string;
-  /** URL slug of the detail page, /services/[slug]. */
-  slug: string;
-  icon: ServiceIcon;
-  /* Home card */
-  title: string;
-  summary: string;
-  /** Short list for the "What's included" panel. */
-  deliverables: string[];
-  /* Service page */
-  shortTitle: string;
-  headline: string;
-  intro: string;
-  /** Fits "Let's scope your ___ project." */
-  projectNoun: string;
-  outcomes: Array<{ title: string; text: string }>;
-  scope: string[];
-  useCases: string[];
-  stack: string[];
-  faqs: Array<{ question: string; answer: string }>;
-  keywords: string[];
 };

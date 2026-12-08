@@ -6,10 +6,7 @@ import { cn } from "@/lib/utils";
 
 import { useChat } from "./ChatProvider";
 
-/**
- * Floating avatar fixed to the bottom-right of every page; opens the AI chat.
- * Sizes follow the reference: 57px avatar with a 1px ring, 12px status dot on the rim, quick pulse glow (12px → 30px).
- */
+/** Floating avatar fixed to the bottom-right of every page, with a pulsing status dot; opens the AI chat. */
 export function ChatLauncher({ label, children }: { label: string; children: ReactNode }) {
   const { open, openAndFocus } = useChat();
   return (
@@ -29,13 +26,13 @@ export function ChatLauncher({ label, children }: { label: string; children: Rea
         open ? "pointer-events-none scale-75 opacity-0" : "scale-100 opacity-100 hover:scale-105",
       )}
     >
-      <span className="relative block size-full overflow-hidden rounded-full border border-[#4c3d23] bg-ink-3 shadow-[0_10px_30px_-8px_rgba(0,0,0,0.7)] transition-colors duration-300 group-hover:border-[#dead55]">
+      <span className="relative block size-full overflow-hidden rounded-full border border-gold-deep bg-ink-3 shadow-[0_10px_30px_-8px_rgba(0,0,0,0.7)] transition-colors duration-300 group-hover:border-gold">
         {children}
       </span>
-      {/* Status dot: 12px gold with a 2px dark border, pulsing with Tailwind's animate-ping (as on the reference). */}
+      {/* Status dot: gold with a dark border, pulsing with animate-ping. */}
       <span aria-hidden className="pointer-events-none absolute -top-0.5 -right-0.5 flex size-4">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#dead55] opacity-60 motion-reduce:hidden" />
-        <span className="relative inline-flex size-4 rounded-full border-2 border-ink bg-[#dead55]" />
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-gold opacity-60 motion-reduce:hidden" />
+        <span className="relative inline-flex size-4 rounded-full border-2 border-ink bg-gold" />
       </span>
       {/* Hover / focus hint on pointer devices */}
       <span

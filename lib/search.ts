@@ -1,18 +1,19 @@
 import type { SiteContent } from "./content";
+import { BOOK_CALL_LABEL, CV_LABEL, REPLY_TIME, SEND_DETAILS_LABEL } from "./copy";
 import { CONTACT_PATH, CV_PATH, cvFileName } from "./site";
 
 /** Serializable items for the ⌘K command palette (built on the server, searched on the client). */
 
 export type SearchIcon = "book" | "contact" | "chat" | "copy" | "download" | "social" | "page" | "service";
 
-export type SearchAction =
+type SearchAction =
   | { type: "link"; href: string; external?: boolean }
   | { type: "chat" }
   | { type: "book" }
   | { type: "copy"; value: string }
   | { type: "download"; href: string; filename: string };
 
-export type SearchGroup = "Actions" | "Services" | "Pages";
+type SearchGroup = "Actions" | "Services" | "Pages";
 
 export type SearchItem = {
   id: string;
@@ -33,7 +34,7 @@ export function buildSearchIndex(content: SiteContent): SearchItem[] {
     {
       id: "action-book",
       group: "Actions",
-      title: "Book a free discovery call",
+      title: BOOK_CALL_LABEL,
       hint: "Calendly · 30 min",
       icon: "book",
       action: { type: "book" },
@@ -42,8 +43,8 @@ export function buildSearchIndex(content: SiteContent): SearchItem[] {
     {
       id: "action-contact",
       group: "Actions",
-      title: "Send project details",
-      hint: "Replies within a day",
+      title: SEND_DETAILS_LABEL,
+      hint: REPLY_TIME,
       icon: "contact",
       action: { type: "link", href: CONTACT_PATH },
       keywords: "start project hire contact quote work together email message form",
@@ -74,7 +75,7 @@ export function buildSearchIndex(content: SiteContent): SearchItem[] {
   items.push({
     id: "action-cv",
     group: "Actions",
-    title: "Download CV",
+    title: CV_LABEL,
     hint: "PDF",
     icon: "download",
     action: { type: "download", href: CV_PATH, filename: cvFileName(profile.name) },
@@ -82,7 +83,6 @@ export function buildSearchIndex(content: SiteContent): SearchItem[] {
   });
 
   for (const social of socials) {
-    if (!social.url) continue;
     items.push({
       id: `social-${social._id}`,
       group: "Actions",

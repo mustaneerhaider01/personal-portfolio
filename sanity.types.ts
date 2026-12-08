@@ -86,7 +86,7 @@ export type Service = {
   title: string;
   summary: string;
   deliverables?: Array<string>;
-  icon?: "apps" | "agent" | "rag" | "llm";
+  icon: "apps" | "agent" | "rag" | "llm";
   order?: number;
   shortTitle: string;
   headline: string;
@@ -124,7 +124,7 @@ export type Project = {
   _updatedAt: string;
   _rev: string;
   title: string;
-  slug?: Slug;
+  slug: Slug;
   image?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -397,7 +397,7 @@ export type AllSanitySchemaTypes =
 
 // Source: sanity/lib/queries.ts
 // Variable: SITE_CONTENT_QUERY
-// Query: {  "profile": *[_type == "pageInfo"][0]{    _id,    _updatedAt,    name,    role,    headline,    heroIntro,    deliveryProcess[]{ title, text },    backgroundInformation,    availableForWork,    email,    phoneNumber,    location,    address,    "heroImage": heroImage{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }},    "avatar": avatar{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }},    "profilePic": profilePic{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }}  },  "socials": *[_type == "social" && defined(url)] | order(title asc){ _id, title, url },  "experiences": *[_type == "experience"] | order(coalesce(isCurrentlyWorkingHere, false) desc, dateStarted desc){    _id,    jobTitle,    company,    dateStarted,    dateEnded,    isCurrentlyWorkingHere,    points,    "companyImage": companyImage{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }},    "technologies": technologies[]->{ _id, title, category, progress, "image": image{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }} }  },  "projects": *[_type == "project"] | order(_createdAt desc){  _id,  _createdAt,  _updatedAt,  title,  "slug": slug.current,  summary,  linkToBuild,  "image": image{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }},  "technologies": technologies[]->{ _id, title, category, progress, "image": image{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }} }},  "skills": *[_type == "skill"] | order(progress desc, title asc){ _id, title, category, progress, "image": image{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }} },  "services": *[_type == "service"] | order(order asc, _createdAt asc){    _id, title, summary, deliverables, icon, shortTitle, headline, intro, projectNoun,    outcomes[]{ title, text }, scope, useCases, stack, faqs[]{ question, answer }, keywords  },  "faqs": *[_type == "faq" && defined(answer)] | order(order asc, _createdAt asc){ _id, question, answer }}
+// Query: {  "profile": *[_type == "pageInfo"][0]{    _id,    _updatedAt,    name,    role,    headline,    heroIntro,    deliveryProcess[]{ title, text },    backgroundInformation,    availableForWork,    email,    phoneNumber,    location,    "heroImage": heroImage{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }},    "avatar": avatar{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }},    "profilePic": profilePic{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }}  },  "socials": *[_type == "social" && defined(url)] | order(title asc){ _id, title, url },  "experiences": *[_type == "experience"] | order(coalesce(isCurrentlyWorkingHere, false) desc, dateStarted desc){    _id,    jobTitle,    company,    dateStarted,    dateEnded,    isCurrentlyWorkingHere,    points,    "companyImage": companyImage{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }},    "technologies": technologies[]->{ _id, title, category, progress, "image": image{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }} }  },  "projects": *[_type == "project"] | order(_createdAt desc){  _id,  _createdAt,  _updatedAt,  title,  "slug": slug.current,  summary,  linkToBuild,  "image": image{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }},  "technologies": technologies[]->{ _id, title, category, progress, "image": image{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }} }},  "skills": *[_type == "skill"] | order(progress desc, title asc){ _id, title, category, progress, "image": image{  ...,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }} },  "services": *[_type == "service"] | order(order asc, _createdAt asc){    _id, title, summary, deliverables, icon, shortTitle, headline, intro, projectNoun,    outcomes[]{ title, text }, scope, useCases, stack, faqs[]{ question, answer }, keywords  },  "faqs": *[_type == "faq" && defined(answer)] | order(order asc, _createdAt asc){ _id, question, answer }}
 export type SITE_CONTENT_QUERY_RESULT = {
   profile: {
     _id: string;
@@ -415,7 +415,6 @@ export type SITE_CONTENT_QUERY_RESULT = {
     email: string | null;
     phoneNumber: string | null;
     location: string | null;
-    address: string | null;
     heroImage: {
       asset: {
         _id: string;
@@ -537,7 +536,7 @@ export type SITE_CONTENT_QUERY_RESULT = {
     _createdAt: string;
     _updatedAt: string;
     title: string;
-    slug: string | null;
+    slug: string;
     summary: string;
     linkToBuild: string | null;
     image: {
@@ -615,7 +614,7 @@ export type SITE_CONTENT_QUERY_RESULT = {
     title: string;
     summary: string;
     deliverables: Array<string> | null;
-    icon: "agent" | "apps" | "llm" | "rag" | null;
+    icon: "agent" | "apps" | "llm" | "rag";
     shortTitle: string;
     headline: string;
     intro: string;
@@ -643,7 +642,7 @@ export type SITE_CONTENT_QUERY_RESULT = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '{\n  "profile": *[_type == "pageInfo"][0]{\n    _id,\n    _updatedAt,\n    name,\n    role,\n    headline,\n    heroIntro,\n    deliveryProcess[]{ title, text },\n    backgroundInformation,\n    availableForWork,\n    email,\n    phoneNumber,\n    location,\n    address,\n    "heroImage": heroImage{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n},\n    "avatar": avatar{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n},\n    "profilePic": profilePic{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n}\n  },\n  "socials": *[_type == "social" && defined(url)] | order(title asc){ _id, title, url },\n  "experiences": *[_type == "experience"] | order(coalesce(isCurrentlyWorkingHere, false) desc, dateStarted desc){\n    _id,\n    jobTitle,\n    company,\n    dateStarted,\n    dateEnded,\n    isCurrentlyWorkingHere,\n    points,\n    "companyImage": companyImage{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n},\n    "technologies": technologies[]->{ _id, title, category, progress, "image": image{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n} }\n  },\n  "projects": *[_type == "project"] | order(_createdAt desc){\n  _id,\n  _createdAt,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  summary,\n  linkToBuild,\n  "image": image{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n},\n  "technologies": technologies[]->{ _id, title, category, progress, "image": image{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n} }\n},\n  "skills": *[_type == "skill"] | order(progress desc, title asc){ _id, title, category, progress, "image": image{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n} },\n  "services": *[_type == "service"] | order(order asc, _createdAt asc){\n    _id, title, summary, deliverables, icon, shortTitle, headline, intro, projectNoun,\n    outcomes[]{ title, text }, scope, useCases, stack, faqs[]{ question, answer }, keywords\n  },\n  "faqs": *[_type == "faq" && defined(answer)] | order(order asc, _createdAt asc){ _id, question, answer }\n}': SITE_CONTENT_QUERY_RESULT;
+    '{\n  "profile": *[_type == "pageInfo"][0]{\n    _id,\n    _updatedAt,\n    name,\n    role,\n    headline,\n    heroIntro,\n    deliveryProcess[]{ title, text },\n    backgroundInformation,\n    availableForWork,\n    email,\n    phoneNumber,\n    location,\n    "heroImage": heroImage{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n},\n    "avatar": avatar{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n},\n    "profilePic": profilePic{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n}\n  },\n  "socials": *[_type == "social" && defined(url)] | order(title asc){ _id, title, url },\n  "experiences": *[_type == "experience"] | order(coalesce(isCurrentlyWorkingHere, false) desc, dateStarted desc){\n    _id,\n    jobTitle,\n    company,\n    dateStarted,\n    dateEnded,\n    isCurrentlyWorkingHere,\n    points,\n    "companyImage": companyImage{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n},\n    "technologies": technologies[]->{ _id, title, category, progress, "image": image{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n} }\n  },\n  "projects": *[_type == "project"] | order(_createdAt desc){\n  _id,\n  _createdAt,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  summary,\n  linkToBuild,\n  "image": image{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n},\n  "technologies": technologies[]->{ _id, title, category, progress, "image": image{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n} }\n},\n  "skills": *[_type == "skill"] | order(progress desc, title asc){ _id, title, category, progress, "image": image{\n  ...,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n} },\n  "services": *[_type == "service"] | order(order asc, _createdAt asc){\n    _id, title, summary, deliverables, icon, shortTitle, headline, intro, projectNoun,\n    outcomes[]{ title, text }, scope, useCases, stack, faqs[]{ question, answer }, keywords\n  },\n  "faqs": *[_type == "faq" && defined(answer)] | order(order asc, _createdAt asc){ _id, question, answer }\n}': SITE_CONTENT_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

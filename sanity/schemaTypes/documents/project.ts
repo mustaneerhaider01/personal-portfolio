@@ -19,8 +19,9 @@ export const projectType = defineType({
       name: "slug",
       title: "Slug",
       type: "slug",
-      description: "URL of the project page. Generated from the title when empty.",
+      description: 'URL of the project page. Use "Generate" to create it from the title.',
       options: { source: "title", maxLength: 96 },
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: "image",

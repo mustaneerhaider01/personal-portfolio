@@ -1,30 +1,24 @@
-"use client";
-
-import * as m from "motion/react-m";
 import type { ReactNode } from "react";
 
 type Props = {
   children: ReactNode;
   className?: string;
+  /** Seconds to wait once in view. */
   delay?: number;
   /** Vertical travel in px. */
   y?: number;
   as?: "div" | "li" | "article" | "section";
 };
 
-/** Fades and lifts content in once it scrolls into view. Static for reduced motion. */
-export function Reveal({ children, className, delay = 0, y = 28, as = "div" }: Props) {
-  const Component = m[as];
+/**
+ * Fades and lifts a block in the first time it scrolls into view. Pure CSS
+ * ([data-reveal] in globals.css, triggered by RevealObserver), so it ships no
+ * JavaScript of its own. Static for reduced motion.
+ */
+export function Reveal({ children, className, delay = 0, y = 28, as: Tag = "div" }: Props) {
   return (
-    <Component
-      className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      // Starts as soon as any part is on screen, so nothing visible is ever left blank.
-      viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.9, delay, ease: [0.16, 1, 0.3, 1] }}
-    >
+    <Tag data-reveal className={className} style={{ "--d": `${delay}s`, "--reveal-y": `${y}px` }}>
       {children}
-    </Component>
+    </Tag>
   );
 }

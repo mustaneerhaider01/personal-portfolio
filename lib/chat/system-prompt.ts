@@ -9,7 +9,7 @@ import { formatMonthYear } from "@/lib/utils";
  * models) so the prompt cache always applies. ~3.5 characters per token is a
  * conservative estimate for English prose.
  */
-export const MIN_CACHEABLE_TOKENS = 1024;
+const MIN_CACHEABLE_TOKENS = 1024;
 const CHARS_PER_TOKEN = 3.5;
 
 export function estimateTokens(text: string): number {
@@ -111,8 +111,8 @@ function contentBlock(content: SiteContent): string {
 
 /** Deterministic for the same content, so the prompt cache keeps hitting. */
 export function buildSystemPrompt(content: SiteContent): string {
-  const firstName = content.profile.name.split(" ")[0] ?? content.profile.name;
-  const prompt = `${instructions(content.profile.name, firstName)}
+  const { name, firstName } = content.profile;
+  const prompt = `${instructions(name, firstName)}
 
 <site_content>
 ${contentBlock(content)}

@@ -1,29 +1,36 @@
-import type { Project, SiteContent } from "./content";
+import type { Project, Service, SiteContent } from "./content";
 import { currentExperience } from "./content";
-import type { Service } from "./site";
 import { CALENDLY_URL, SITE_URL } from "./site";
-import { excerpt } from "./utils";
+import { BOOK_CALL_LABEL } from "./copy";
+import { excerpt, withArticle } from "./utils";
 
-export const PERSON_ID = `${SITE_URL}/#person`;
-export const SERVICE_ID = `${SITE_URL}/#service`;
-export const WEBSITE_ID = `${SITE_URL}/#website`;
+const PERSON_ID = `${SITE_URL}/#person`;
+const SERVICE_ID = `${SITE_URL}/#service`;
+const WEBSITE_ID = `${SITE_URL}/#website`;
 
-export const projectUrl = (slug: string) => `${SITE_URL}/projects/${slug}`;
+const projectUrl = (slug: string) => `${SITE_URL}/projects/${slug}`;
+const serviceUrl = (slug: string) => `${SITE_URL}/services/${slug}`;
+
+/** Schema.org action for the discovery call. */
+const BOOK_CALL_ACTION = {
+  "@type": "ReserveAction",
+  name: BOOK_CALL_LABEL,
+  target: { "@type": "EntryPoint", urlTemplate: CALENDLY_URL },
+};
 
 function imageUrl(image: { asset?: { url?: string | null } | null } | null | undefined, width = 1200) {
   const url = image?.asset?.url;
   return url ? `${url}?w=${width}&auto=format` : undefined;
 }
 
-export function siteDescription(content: SiteContent): string {
-  const { profile } = content;
+export function siteDescription({ profile }: SiteContent): string {
   return excerpt(
-    `${profile.name} is ${/^[aeiou]/i.test(profile.role) ? "an" : "a"} ${profile.role} building full-stack web & mobile apps, AI agents and RAG applications for businesses.`,
+    `${profile.name} is ${withArticle(profile.role)} building full-stack web & mobile apps, AI agents and RAG applications for businesses.`,
     160,
   );
 }
 
-export function personJsonLd(content: SiteContent) {
+function personJsonLd(content: SiteContent) {
   const { profile, socials, skills } = content;
   const current = currentExperience(content);
   return {
@@ -42,7 +49,7 @@ export function personJsonLd(content: SiteContent) {
   };
 }
 
-export function professionalServiceJsonLd(content: SiteContent) {
+function professionalServiceJsonLd(content: SiteContent) {
   const { profile, services } = content;
   return {
     "@type": "ProfessionalService",
@@ -55,11 +62,7 @@ export function professionalServiceJsonLd(content: SiteContent) {
     founder: { "@id": PERSON_ID },
     provider: { "@id": PERSON_ID },
     areaServed: "Worldwide",
-    potentialAction: {
-      "@type": "ReserveAction",
-      name: "Book a free discovery call",
-      target: { "@type": "EntryPoint", urlTemplate: CALENDLY_URL },
-    },
+    potentialAction: BOOK_CALL_ACTION,
     ...(profile.location ? { address: { "@type": "PostalAddress", addressLocality: profile.location } } : {}),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
@@ -77,7 +80,7 @@ export function professionalServiceJsonLd(content: SiteContent) {
   };
 }
 
-export function creativeWorkJsonLd(project: Project) {
+function creativeWorkJsonLd(project: Project) {
   return {
     "@type": "CreativeWork",
     "@id": `${projectUrl(project.slug)}#work`,
@@ -132,8 +135,6 @@ export function projectJsonLd(content: SiteContent, project: Project) {
     ],
   };
 }
-
-export const serviceUrl = (slug: string) => `${SITE_URL}/services/${slug}`;
 
 export function serviceJsonLd(content: SiteContent, service: Service) {
   const url = serviceUrl(service.slug);
@@ -191,11 +192,7 @@ export function contactJsonLd(content: SiteContent) {
         url,
         name: `Contact ${content.profile.name}`,
         about: { "@id": PERSON_ID },
-        potentialAction: {
-          "@type": "ReserveAction",
-          name: "Book a free discovery call",
-          target: { "@type": "EntryPoint", urlTemplate: CALENDLY_URL },
-        },
+        potentialAction: BOOK_CALL_ACTION,
       },
       personJsonLd(content),
       {

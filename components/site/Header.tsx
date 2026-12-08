@@ -1,28 +1,28 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { BookCallLink } from "@/components/booking/BookCallLink";
-import { SearchTrigger } from "@/components/search/CommandPalette";
+import { SearchTrigger } from "@/components/search/SearchTrigger";
+import { AvailabilityDot } from "@/components/ui/AvailabilityDot";
+import type { SiteContent } from "@/lib/content";
+import { AVAILABILITY } from "@/lib/copy";
 import { NAV_ITEMS } from "@/lib/site";
-import { cn } from "@/lib/utils";
+import { cn, pad2 } from "@/lib/utils";
 
-import { SocialIcon } from "./SocialIcon";
-
-type Social = { _id: string; title: string; url: string | null };
+import { MobileMenu } from "./MobileMenu";
 
 export function Header({
   name,
-  socials = [],
-  available = true,
+  socials,
+  available,
 }: {
   name: string;
-  socials?: Social[];
-  /** Shows the "Available for new projects" chip next to the name. */
-  available?: boolean;
+  socials: SiteContent["socials"];
+  /** Shows the availability chip next to the name. */
+  available: boolean;
 }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -56,11 +56,6 @@ export function Header({
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, [pathname]);
-
-  // Let other parts of the page (the 3D hero) know the screen is covered.
-  useEffect(() => {
-    window.dispatchEvent(new CustomEvent("menu-toggle", { detail: { open: menuOpen } }));
-  }, [menuOpen]);
 
   // Full-screen menu: lock scroll, close on Escape or when the layout widens, manage focus.
   useEffect(() => {
@@ -97,7 +92,7 @@ export function Header({
           // (3rem row + 2 × 0.625rem) and gains a frosted background and bottom border.
           "site-header fixed top-0 left-0 transition-[background-color,border-color,backdrop-filter,padding,right] duration-500 ease-out-expo motion-reduce:transition-none",
           // Above the open menu so the close button stays reachable.
-          menuOpen ? "z-[46]" : "z-40",
+          menuOpen ? "z-46" : "z-40",
           scrolled ? "py-2.5" : "py-4 @2xl:py-5",
           !menuOpen && scrolled
             ? "border-b border-line bg-ink/75 backdrop-blur-xl backdrop-saturate-150"
@@ -122,15 +117,12 @@ export function Header({
           {/* Status chip: only on wide screens; below 1280px the nav needs the room. */}
           <p
             className={cn(
-              "chip hidden shrink-0 border-line-strong gap-1.5 py-1 pr-2.5 pl-2 text-[0.7rem] text-paper/80 transition-opacity duration-300 @7xl:inline-flex",
+              "chip hidden shrink-0 border-line-strong py-1 pr-2.5 pl-2 text-[0.7rem] text-paper/80 transition-opacity duration-300 @7xl:inline-flex",
               menuOpen && "opacity-0",
             )}
           >
-            <span
-              aria-hidden
-              className={`size-1.5 rounded-full ${available ? "animate-soft-pulse bg-moss motion-reduce:animate-none" : "bg-dim"}`}
-            />
-            {available ? "Available for new projects" : "Booked for now"}
+            <AvailabilityDot available={available} className="size-1.5" />
+            {available ? AVAILABILITY.available : AVAILABILITY.booked}
           </p>
 
           <nav aria-label="Primary" className="hidden @3xl:flex @3xl:flex-1 @3xl:justify-center">
@@ -151,7 +143,7 @@ export function Header({
                         activeId === item.id ? "text-ember" : "text-dim group-hover:text-ember",
                       )}
                     >
-                      {String(index + 1).padStart(2, "0")}
+                      {pad2(index + 1)}
                     </span>
                     {item.label}
                   </Link>
@@ -207,83 +199,15 @@ export function Header({
         </div>
       </header>
 
-      <div
+      <MobileMenu
         ref={menuRef}
-        id="mobile-menu"
-        data-lenis-prevent
-        role="dialog"
-        aria-modal="true"
-        aria-label="Menu"
-        inert={!menuOpen}
-        data-state={menuOpen ? "open" : "closed"}
-        data-ever-opened={everOpened ? "" : undefined}
-        className={cn(
-          "mobile-menu site-header scrollbar-none fixed top-0 left-0 z-[45] flex h-dvh flex-col overflow-x-hidden overflow-y-auto overscroll-contain bg-ink px-6 pt-[calc(var(--header-h)+2rem)] pb-[max(2.5rem,env(safe-area-inset-bottom))] @3xl:hidden",
-        )}
-      >
-        {/* Corner glow, clipped to the menu so it never creates sideways scroll. */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 size-[28rem] rounded-full bg-[radial-gradient(circle,rgba(255,176,32,0.14),transparent_65%)]" />
-        </div>
-        <nav aria-label="Mobile" className="relative flex flex-1 flex-col justify-center">
-          <ul className="flex flex-col">
-            {NAV_ITEMS.map((item, index) => (
-              <li key={item.id} className="menu-item" style={{ "--i": index } as CSSProperties}>
-                <Link
-                  ref={index === 0 ? firstLinkRef : undefined}
-                  href={item.href}
-                  onClick={close}
-                  aria-current={activeId === item.id ? "true" : undefined}
-                  className="group flex items-baseline gap-4 py-3 text-paper"
-                >
-                  <span className="menu-item-index w-6 font-mono text-xs text-ember">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="menu-item-mask">
-                    <span className="menu-item-label font-display text-[2.6rem] leading-[1.05] font-semibold tracking-tight transition-colors duration-300 group-hover:text-ember">
-                      {item.label}
-                    </span>
-                  </span>
-                  <ArrowUpRight
-                    className="menu-item-arrow ml-auto size-5 self-center text-dim transition-colors group-hover:text-ember"
-                    aria-hidden
-                  />
-                </Link>
-                <span className="menu-item-rule" aria-hidden />
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="menu-footer relative space-y-4" style={{ "--i": NAV_ITEMS.length } as CSSProperties}>
-          <BookCallLink
-            onClick={close}
-            className="btn w-full bg-ember py-3.5 text-ink shadow-[0_10px_40px_-12px_rgba(255,176,32,0.6)] hover:bg-paper"
-          >
-            Book a free discovery call <ArrowUpRight className="size-4" aria-hidden />
-          </BookCallLink>
-          <div className="flex items-center justify-between pt-2">
-            <p className="font-mono text-[0.68rem] tracking-[0.14em] text-dim uppercase">Free · 30 minutes</p>
-            {socials.length > 0 && (
-              <ul className="flex gap-1">
-                {socials.map((social) => (
-                  <li key={social._id}>
-                    <a
-                      href={social.url ?? "#"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={social.title}
-                      className="grid size-10 place-items-center rounded-full text-mist transition-colors hover:text-ember"
-                    >
-                      <SocialIcon title={social.title} className="size-4" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-      </div>
+        firstLinkRef={firstLinkRef}
+        open={menuOpen}
+        everOpened={everOpened}
+        activeId={activeId}
+        socials={socials}
+        onClose={close}
+      />
     </>
   );
 }

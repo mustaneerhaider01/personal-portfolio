@@ -21,15 +21,13 @@
   --color-dim: #85837d;
   --color-ember: #ffb020;
   --color-ember-deep: #ff7a1a;
-  --color-ion: #8ab4ff;
   --color-moss: #7ee2a8;
+  /* The chat launcher's softer gold ring and status dot. */
+  --color-gold: #dead55;
+  --color-gold-deep: #4c3d23;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
 
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-spin-slow: spin 28s linear infinite;
-  --animate-float: float 9s ease-in-out infinite;
   --animate-soft-pulse: soft-pulse 2s ease-in-out infinite;
 
   @keyframes soft-pulse {
@@ -39,20 +37,6 @@
     }
     50% {
       opacity: 0.35;
-    }
-  }
-  @keyframes marquee {
-    to {
-      transform: translateX(-50%);
-    }
-  }
-  @keyframes float {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    50% {
-      transform: translate3d(0, -10px, 0) scale(1.015);
     }
   }
 }
@@ -109,10 +93,6 @@
    Layout: chat panel takes its own space from md up
    ------------------------------------------------------------------ */
 @layer components {
-  .site-shell[data-chat="open"] {
-    --chat-offset: 0px;
-  }
-
   @media (min-width: 48rem) {
     .site-shell[data-chat="open"] {
       --chat-offset: var(--chat-w);
@@ -136,8 +116,6 @@
     }
   }
 
-
-
   .grain {
     position: relative;
     isolation: isolate;
@@ -152,8 +130,7 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* Warm, faintly gold lines to sit with the ember accent; the home hero sets its own
-     fainter value (it has the 3D scene behind it). */
+  /* Warm, faintly gold lines to sit with the ember accent. */
   .grid-lines {
     --grid-line: rgb(255 214 150 / 0.07);
     background-image:
@@ -162,21 +139,25 @@
     background-size: 64px 64px;
     mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black 30%, transparent 75%);
   }
-
-
-
-
-
-
 }
 
 @utility container-page {
-  @apply mx-auto w-full max-w-[80rem] px-5 @2xl:px-12;
+  @apply mx-auto w-full max-w-7xl px-5 @2xl:px-12;
 }
 
 /* Vertical rhythm shared by every content section. */
 @utility section-y {
   @apply py-18 @4xl:py-25;
+}
+
+/* Page titles (h1) and the closing calls to action. */
+@utility heading-display {
+  @apply text-[clamp(2.5rem,1.1rem+3.6cqi,4.25rem)] leading-[1.02] font-bold tracking-[-0.04em] text-balance;
+}
+
+/* Section titles (h2). */
+@utility heading-section {
+  @apply text-[clamp(2.1rem,1.3rem+2.8cqi,3rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-balance;
 }
 
 @utility eyebrow {
@@ -226,18 +207,7 @@
 }
 
 @utility chip {
-  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs text-mist;
-}
-
-@utility input {
-  @apply w-full rounded-2xl border border-line bg-ink-3/80 px-4 py-3 text-sm text-paper transition-colors outline-none placeholder:text-dim focus:border-ember/60 aria-[invalid=true]:border-red-400/70;
-}
-
-@utility text-gradient {
-  background: linear-gradient(100deg, var(--color-paper) 20%, var(--color-ember) 60%, var(--color-ember-deep));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white/3 px-2.5 py-1 text-xs text-mist;
 }
 
 @utility link-underline {
@@ -248,7 +218,6 @@
     background-size: 100% 1px;
   }
 }
-
 
 /*
  * Hero exit: as the page scrolls through the first 85% of a screen, the hero
@@ -462,9 +431,10 @@
   transition-delay: var(--d, 0s);
 }
 
+/* <Reveal> sets --reveal-y for blocks that travel further. */
 [data-reveal]:not([data-inview]) {
   opacity: 0;
-  transform: translateY(22px);
+  transform: translateY(var(--reveal-y, 22px));
 }
 
 /* Headings: the block stays put; each word rises out of its mask. */
@@ -738,7 +708,6 @@ html:not([data-reveal-js]) [data-reveal="words"]:not([data-inview]) .word-mask >
     animation-duration: 0s !important;
     animation-delay: 0s !important;
   }
-
 }
 
 @utility scrollbar-none {

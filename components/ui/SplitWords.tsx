@@ -1,4 +1,4 @@
-import { Children, cloneElement, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 
 type Counter = { i: number };
 type WithChildren = { children?: ReactNode; "data-atomic"?: boolean };
@@ -19,7 +19,7 @@ export function splitWords(children: ReactNode, counter: Counter = { i: 0 }): Re
             part
           ) : (
             <span key={index} className="word-mask">
-              <span style={{ "--i": counter.i++ } as CSSProperties}>{part}</span>
+              <span style={{ "--i": counter.i++ }}>{part}</span>
             </span>
           ),
         );
@@ -28,7 +28,7 @@ export function splitWords(children: ReactNode, counter: Counter = { i: 0 }): Re
       if (child.props["data-atomic"]) {
         return (
           <span className="word-mask">
-            <span style={{ "--i": counter.i++ } as CSSProperties}>{child}</span>
+            <span style={{ "--i": counter.i++ }}>{child}</span>
           </span>
         );
       }

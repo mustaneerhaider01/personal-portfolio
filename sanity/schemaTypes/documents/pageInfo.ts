@@ -104,7 +104,8 @@ export const pageInfoType = defineType({
       title: "Address",
       type: "string",
       group: "contact",
-      description: "Full address. Only shown when no public location is set.",
+      description:
+        "Private. Never shown on the site, in structured data or to the AI assistant; only the public location is.",
     }),
     defineField({
       name: "socials",

@@ -11,13 +11,9 @@ export function Work({ projects }: { projects: Project[] }) {
       <div className="container-page section-y">
         <SectionHeading
           id="work-title"
-          index="03"
+          index={3}
           eyebrow="Selected work"
-          title={
-            <>
-              Things I&apos;ve <span className="font-serif font-normal text-ember italic">shipped</span>
-            </>
-          }
+          title="Things I've *shipped*"
           intro="Products, platforms and experiments, from AI-powered internal tools to consumer apps."
         />
         {featured && (

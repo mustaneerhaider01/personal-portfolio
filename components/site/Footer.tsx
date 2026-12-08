@@ -2,8 +2,10 @@ import { ArrowUp, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 import { LocalTime } from "@/components/contact/LocalTime";
+import { AvailabilityDot } from "@/components/ui/AvailabilityDot";
 import type { SiteContent } from "@/lib/content";
-import { CV_PATH, cvFileName } from "@/lib/site";
+import { AVAILABILITY, CV_LABEL, REPLY_TIME } from "@/lib/copy";
+import { CV_PATH, NAV_ITEMS, cvFileName } from "@/lib/site";
 
 import { SocialIcon } from "./SocialIcon";
 
@@ -12,13 +14,14 @@ const headingClass = "mb-6 font-mono text-[0.68rem] tracking-[0.22em] text-dim u
 
 /** How many projects the "Selected work" column lists. */
 const WORK_LIMIT = 5;
+/** Pages in the "More" column, from the main navigation. */
+const MORE_LINKS = NAV_ITEMS.filter((item) => item.id === "about" || item.id === "experience" || item.id === "contact");
 
 export function Footer({ content }: { content: SiteContent }) {
   const { profile, socials, services, projects } = content;
   const year = new Date().getFullYear();
   const available = profile.availableForWork !== false;
   const city = profile.location?.split(",")[0]?.trim();
-  const work = projects.filter((project) => project.slug).slice(0, WORK_LIMIT);
 
   return (
     <footer className="relative overflow-hidden border-t border-divider">
@@ -34,14 +37,11 @@ export function Footer({ content }: { content: SiteContent }) {
           </p>
 
           <p className="mt-7 flex items-center gap-2.5 text-paper/90">
-            <span
-              aria-hidden
-              className={`size-[7px] rounded-full ${available ? "animate-soft-pulse bg-ember motion-reduce:animate-none" : "bg-dim"}`}
-            />
-            {available ? "Available for new projects" : "Booked for now"}
+            <AvailabilityDot available={available} tone="ember" />
+            {available ? AVAILABILITY.available : AVAILABILITY.booked}
           </p>
           <p className="mt-2.5 font-mono text-[0.68rem] leading-relaxed tracking-[0.16em] text-dim uppercase">
-            <LocalTime place={city} /> · Replies within a day
+            <LocalTime place={city} /> · {REPLY_TIME}
           </p>
 
           {socials.length > 0 && (
@@ -49,7 +49,7 @@ export function Footer({ content }: { content: SiteContent }) {
               {socials.map((social) => (
                 <li key={social._id}>
                   <a
-                    href={social.url ?? "#"}
+                    href={social.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.title}
@@ -80,7 +80,7 @@ export function Footer({ content }: { content: SiteContent }) {
         <nav aria-label="Selected work">
           <p className={headingClass}>Selected work</p>
           <ul className="flex flex-col gap-4">
-            {work.map((project) => (
+            {projects.slice(0, WORK_LIMIT).map((project) => (
               <li key={project._id}>
                 <Link href={`/projects/${project.slug}`} className={linkClass}>
                   {project.title}
@@ -105,24 +105,16 @@ export function Footer({ content }: { content: SiteContent }) {
         <nav aria-label="More">
           <p className={headingClass}>More</p>
           <ul className="flex flex-col gap-4">
-            <li>
-              <Link href="/#about" className={linkClass}>
-                About
-              </Link>
-            </li>
-            <li>
-              <Link href="/#experience" className={linkClass}>
-                Experience
-              </Link>
-            </li>
-            <li>
-              <Link href="/contact" className={linkClass}>
-                Contact
-              </Link>
-            </li>
+            {MORE_LINKS.map((item) => (
+              <li key={item.id}>
+                <Link href={item.href} className={linkClass}>
+                  {item.label}
+                </Link>
+              </li>
+            ))}
             <li>
               <a href={CV_PATH} download={cvFileName(profile.name)} className={linkClass} data-testid="footer-cv">
-                Download CV
+                {CV_LABEL}
               </a>
             </li>
           </ul>

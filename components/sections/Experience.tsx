@@ -9,18 +9,13 @@ import { formatDuration, formatMonthYear } from "@/lib/utils";
 export function Experience({ content }: { content: SiteContent }) {
   const groups = groupSkills(content.skills);
   return (
-    <section id="experience" aria-labelledby="experience-title" className="relative border-t border-divider bg-ink-2/40">
+    <section
+      id="experience"
+      aria-labelledby="experience-title"
+      className="relative border-t border-divider bg-ink-2/40"
+    >
       <div className="container-page section-y">
-        <SectionHeading
-          id="experience-title"
-          index="04"
-          eyebrow="Experience"
-          title={
-            <>
-              Where I&apos;ve <span className="font-serif font-normal text-ember italic">done the work</span>
-            </>
-          }
-        />
+        <SectionHeading id="experience-title" index={4} eyebrow="Experience" title="Where I've *done the work*" />
 
         <ol className="relative">
           {content.experiences.map((experience, index) => (
@@ -31,7 +26,7 @@ export function Experience({ content }: { content: SiteContent }) {
         </ol>
 
         {groups.length > 0 && (
-          <div className="mt-24 @4xl:mt-32" aria-labelledby="stack-title">
+          <div className="mt-24 @4xl:mt-32">
             <Reveal>
               <h3 id="stack-title" className="eyebrow mb-8 flex items-center gap-3">
                 <span aria-hidden className="h-px w-8 bg-line-strong" /> The stack
@@ -44,7 +39,7 @@ export function Experience({ content }: { content: SiteContent }) {
                   <ul className="mt-5 space-y-3.5">
                     {group.skills.map((skill) => (
                       <li key={skill._id} className="flex items-center gap-3">
-                        <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-white/[0.04] p-1.5">
+                        <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-white/4 p-1.5">
                           {skill.image?.asset?.url ? (
                             <SanityImage
                               src={skill.image}
@@ -64,7 +59,7 @@ export function Experience({ content }: { content: SiteContent }) {
                             <span className="font-mono text-[0.65rem] text-dim tabular-nums">{skill.progress}</span>
                           </span>
                           <span
-                            className="mt-1.5 block h-0.5 overflow-hidden rounded-full bg-white/[0.07]"
+                            className="mt-1.5 block h-0.5 overflow-hidden rounded-full bg-white/7"
                             role="meter"
                             aria-label={`${skill.title} proficiency`}
                             aria-valuemin={0}
@@ -72,7 +67,7 @@ export function Experience({ content }: { content: SiteContent }) {
                             aria-valuenow={skill.progress}
                           >
                             <span
-                              className="block h-full rounded-full bg-gradient-to-r from-ember-deep to-ember"
+                              className="block h-full rounded-full bg-linear-to-r from-ember-deep to-ember"
                               style={{ width: `${skill.progress}%` }}
                             />
                           </span>

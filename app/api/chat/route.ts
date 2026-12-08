@@ -12,6 +12,8 @@ export const maxDuration = 30;
 const MODEL = "claude-haiku-5-5";
 /** Answers are short by design; this caps the cost of any single reply. */
 const MAX_TOKENS = 450;
+/** 40 messages of 4,000 characters, with JSON overhead. Anything larger isn't from the chat panel. */
+const MAX_BODY_BYTES = 200_000;
 
 const bodySchema = z.object({
   messages: z
@@ -50,14 +52,18 @@ function isSameOrigin(request: Request): boolean {
 
 /**
  * Keep only the most recent turns, make sure the window starts with a user
- * message, and cap each user message's length.
+ * message, and cap each message's length. History comes from the browser, so
+ * "assistant" turns can be forged too: they get a cap of their own.
  */
 function trimHistory(messages: z.infer<typeof bodySchema>["messages"]): Anthropic.MessageParam[] {
   const recent = messages.slice(-CHAT_LIMITS.historyWindow);
   const firstUser = recent.findIndex((message) => message.role === "user");
   return recent.slice(Math.max(0, firstUser)).map((message) => ({
     role: message.role,
-    content: message.role === "user" ? message.content.slice(0, CHAT_LIMITS.maxInputChars) : message.content,
+    content: message.content.slice(
+      0,
+      message.role === "user" ? CHAT_LIMITS.maxInputChars : CHAT_LIMITS.maxAssistantChars,
+    ),
   }));
 }
 
@@ -71,9 +77,13 @@ export async function POST(request: Request) {
     });
   }
 
+  // Refuse oversized bodies before buffering or parsing them.
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return json(413, "Request too large.");
   let parsed: z.infer<typeof bodySchema>;
   try {
-    parsed = bodySchema.parse(await request.json());
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) return json(413, "Request too large.");
+    parsed = bodySchema.parse(JSON.parse(raw));
   } catch {
     return json(400, "Invalid request.");
   }
@@ -116,7 +126,9 @@ export async function POST(request: Request) {
 
         const final = await response.finalMessage();
         if (final.stop_reason === "refusal") {
-          controller.enqueue(encoder.encode("\n\nI can't help with that one. Ask me about the work, projects or services instead."));
+          controller.enqueue(
+            encoder.encode("\n\nI can't help with that one. Ask me about the work, projects or services instead."),
+          );
         } else if (final.stop_reason === "max_tokens") {
           controller.enqueue(encoder.encode("…"));
         }

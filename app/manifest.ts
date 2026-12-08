@@ -7,7 +7,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const content = await getSiteContent();
   return {
     name: `${content.profile.name}, ${content.profile.role}`,
-    short_name: content.profile.name.split(" ")[0] ?? content.profile.name,
+    short_name: content.profile.firstName,
     description: siteDescription(content),
     start_url: "/",
     display: "standalone",

@@ -2,15 +2,15 @@
 
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 
-import { SERVICE_SLUGS, type ServiceIcon } from "@/lib/site";
-import { cn } from "@/lib/utils";
+import type { ServiceIcon } from "@/lib/site";
+import { cn, pad2 } from "@/lib/utils";
 
-import { AgentScene, AppsScene, RagScene } from "./HeroScenes";
+import { DECK } from "./HeroScenes";
 
 /**
- * Hero service deck: the three services as a stack of cards. The front card plays a
+ * Hero service deck: the illustrated services as a stack of cards. The front card plays a
  * small illustrated scene of the service; the cards behind peek out above it. The
  * deck advances on its own (synced to the progress line under the active tab),
  * pauses on hover, focus, off-screen and in background tabs, and can be driven
@@ -19,52 +19,11 @@ import { AgentScene, AppsScene, RagScene } from "./HeroScenes";
  * The stack tilts and layers drift with the eased pointer position the hero
  * background writes (--hero-px / --hero-py), so this component never re-renders on
  * pointer moves. With reduced motion it neither advances nor animates.
+ * Card text and scenes live in HeroScenes.tsx; links go to each service's page.
  * Styles: "Home hero" block at the end of app/globals.css.
  */
 
-type Card = {
-  id: ServiceIcon;
-  tab: string;
-  title: string;
-  tag: string;
-  blurb: string;
-  /** What the scene shows, for screen readers. */
-  description: string;
-  Scene: () => ReactNode;
-};
-
-const CARDS: Card[] = [
-  {
-    id: "apps",
-    tab: "Apps",
-    title: "Web & mobile apps",
-    tag: "Next.js · React Native",
-    blurb: "One product on the web, iOS and Android, with auth, payments and the backend done properly.",
-    description:
-      "Illustration: a food delivery product. A web dispatch map shows the courier riding to the customer, while the customer's phone shows the order arriving in 8 minutes, paid with Apple Pay, and a push notification that the courier is close.",
-    Scene: AppsScene,
-  },
-  {
-    id: "agent",
-    tab: "Agents",
-    title: "AI agents",
-    tag: "MCP · OAuth",
-    blurb: "Agents that act through your own APIs and tools, with scoped access and your sign-off where it matters.",
-    description:
-      "Illustration: a customer emails support that her mug arrived cracked. A support agent looks up the order in Shopify, checks the refund policy, holds the Stripe refund until you approve it, then replies to the customer.",
-    Scene: AgentScene,
-  },
-  {
-    id: "rag",
-    tab: "RAG",
-    title: "RAG assistants",
-    tag: "Your docs · cited",
-    blurb: "Answers drawn from your own documents and data, with every claim linked to the page it came from.",
-    description:
-      "Illustration: an HR assistant searches 12,480 chunks of company documents, finds the closest passages, and answers whether contractors can expense a home-office chair, citing the expense policy and the finance FAQ.",
-    Scene: RagScene,
-  },
-];
+export type HeroCard = { icon: ServiceIcon; href: string };
 
 /** How long each card stays in front when the deck advances on its own. */
 const DWELL_MS = 6500;
@@ -82,7 +41,11 @@ const subscribeVisibility = (callback: () => void) => {
 };
 const getHidden = () => document.hidden;
 
-export function HeroServices({ className }: { className?: string }) {
+export function HeroServices({ cards: links, className }: { cards: HeroCard[]; className?: string }) {
+  const cards = links.flatMap((link) => {
+    const card = DECK[link.icon];
+    return card ? [{ ...card, ...link }] : [];
+  });
   const [{ active, prev }, setState] = useState({ active: 0, prev: 0 });
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -91,7 +54,7 @@ export function HeroServices({ className }: { className?: string }) {
   const hidden = useSyncExternalStore(subscribeVisibility, getHidden, () => false);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
   const baseId = useId();
-  const n = CARDS.length;
+  const n = cards.length;
 
   // Off-screen pause. A callback ref keeps the observer tied to the node's lifetime.
   const observe = useCallback((node: HTMLDivElement | null) => {
@@ -128,7 +91,7 @@ export function HeroServices({ className }: { className?: string }) {
       role="group"
       aria-label="What I build"
       data-testid="hero-services"
-      data-active={CARDS[active]?.id}
+      data-active={cards[active]?.icon}
       data-playing={playing}
       className={cn("hero-deck", className)}
       onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(true)}
@@ -139,22 +102,22 @@ export function HeroServices({ className }: { className?: string }) {
       }}
     >
       <div className="hero-deck__stage">
-        {CARDS.map((card, index) => {
+        {cards.map((card, index) => {
           const pos = (index - active + n) % n;
           const from = (index - prev + n) % n;
           const front = pos === 0;
           return (
-            <div key={card.id} data-pos={pos} data-from={from} data-card={card.id} className="hero-card">
+            <div key={card.icon} data-pos={pos} data-from={from} data-card={card.icon} className="hero-card">
               <article
-                id={`${baseId}-panel-${card.id}`}
+                id={`${baseId}-panel-${card.icon}`}
                 role="tabpanel"
-                aria-labelledby={`${baseId}-tab-${card.id}`}
+                aria-labelledby={`${baseId}-tab-${card.icon}`}
                 aria-hidden={!front}
                 inert={!front}
                 className="hero-card__body flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-ember/30 bg-ink-2 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.95)]"
               >
                 <div className="flex h-12 shrink-0 items-center gap-3 border-b border-line px-4 @md:px-5">
-                  <span className="font-mono text-[0.68rem] text-ember">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="font-mono text-[0.68rem] text-ember">{pad2(index + 1)}</span>
                   <p className="min-w-0 flex-1 truncate font-display text-[1.05rem] font-semibold tracking-[-0.02em] text-paper">
                     {card.title}
                   </p>
@@ -167,7 +130,7 @@ export function HeroServices({ className }: { className?: string }) {
                   <p className="sr-only">{card.description}</p>
                   <div
                     aria-hidden
-                    data-scene={card.id}
+                    data-scene={card.icon}
                     className="hero-scene relative h-full overflow-hidden rounded-xl border border-line bg-ink"
                   >
                     <card.Scene />
@@ -177,10 +140,11 @@ export function HeroServices({ className }: { className?: string }) {
                 <div className="flex shrink-0 items-end justify-between gap-4 border-t border-line px-4 py-3.5 @md:px-5">
                   <p className="max-w-[40ch] text-[0.8rem] leading-snug text-mist @md:text-sm">{card.blurb}</p>
                   <Link
-                    href={`/services/${SERVICE_SLUGS[card.id]}`}
+                    href={card.href}
                     className="group/link inline-flex shrink-0 items-center gap-1 text-sm font-medium text-paper transition-colors hover:text-ember"
                   >
-                    Explore<span className="sr-only"> {card.title}</span>
+                    Explore
+                    <span className="sr-only"> {card.title}</span>
                     <ArrowUpRight
                       aria-hidden
                       className="size-4 transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
@@ -201,31 +165,36 @@ export function HeroServices({ className }: { className?: string }) {
         })}
       </div>
 
-      <div role="tablist" aria-label="Services" className="mt-4 grid grid-cols-3 gap-2">
-        {CARDS.map((card, index) => {
+      <div
+        role="tablist"
+        aria-label="Services"
+        className="mt-4 grid gap-2"
+        style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
+      >
+        {cards.map((card, index) => {
           const selected = index === active;
           return (
             <button
-              key={card.id}
+              key={card.icon}
               ref={(node) => {
                 tabs.current[index] = node;
               }}
-              id={`${baseId}-tab-${card.id}`}
+              id={`${baseId}-tab-${card.icon}`}
               type="button"
               role="tab"
               aria-selected={selected}
-              aria-controls={`${baseId}-panel-${card.id}`}
+              aria-controls={`${baseId}-panel-${card.icon}`}
               tabIndex={selected ? 0 : -1}
               onClick={() => select(index)}
               onKeyDown={(event) => onTabKey(event, index)}
               className={cn(
                 "relative flex items-center gap-2 overflow-hidden rounded-full border px-3 py-2 font-mono text-[0.64rem] tracking-[0.14em] uppercase transition-colors",
                 selected
-                  ? "border-ember/40 bg-ember/[0.07] text-paper"
+                  ? "border-ember/40 bg-ember/7 text-paper"
                   : "border-line text-dim hover:border-line-strong hover:text-mist",
               )}
             >
-              <span className={selected ? "text-ember" : undefined}>{String(index + 1).padStart(2, "0")}</span>
+              <span className={selected ? "text-ember" : undefined}>{pad2(index + 1)}</span>
               {card.tab}
               {selected && !reduced && (
                 <span

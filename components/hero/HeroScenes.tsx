@@ -1,4 +1,6 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ComponentType } from "react";
+
+import type { ServiceIcon } from "@/lib/site";
 
 /**
  * Small illustrated scenes for the hero service deck (components/hero/HeroServices.tsx).
@@ -12,7 +14,7 @@ import type { CSSProperties } from "react";
  * "Home hero" block in app/globals.css). Reduced motion skips all of it.
  */
 
-const d = (seconds: number) => ({ "--d": `${seconds}s` }) as CSSProperties;
+const d = (seconds: number): CSSProperties => ({ "--d": `${seconds}s` });
 
 /* ------------------------------------------------------------------ */
 /* Web & mobile: a delivery product. Dispatch map in the browser, the   */
@@ -41,7 +43,7 @@ const BLOCKS: Array<[number, number, number, number]> = [
   [58, 98, 30, 10],
 ];
 
-export function AppsScene() {
+function AppsScene() {
   return (
     <div className="absolute inset-0">
       {/* Dispatch dashboard */}
@@ -50,7 +52,7 @@ export function AppsScene() {
           <span className="size-1.5 rounded-full bg-white/15" />
           <span className="size-1.5 rounded-full bg-white/15" />
           <span className="size-1.5 rounded-full bg-white/15" />
-          <span className="ml-2 truncate rounded-full bg-white/[0.05] px-2 font-mono text-[0.88em] leading-[1.6em] text-dim">
+          <span className="ml-2 truncate rounded-full bg-white/5 px-2 font-mono text-[0.88em] leading-[1.6em] text-dim">
             dispatch.yourproduct.com
           </span>
         </div>
@@ -114,7 +116,7 @@ export function AppsScene() {
             </g>
           </svg>
 
-          <div className="absolute top-2 left-2 flex items-center gap-1.5 rounded-full border border-line bg-ink/80 px-2 py-0.5 font-mono text-[0.78em] tracking-[0.1em] text-mist uppercase backdrop-blur-sm">
+          <div className="absolute top-2 left-2 flex items-center gap-1.5 rounded-full border border-line bg-ink/80 px-2 py-0.5 font-mono text-[0.78em] tracking-widest text-mist uppercase backdrop-blur-sm">
             <span className="size-1.5 animate-soft-pulse rounded-full bg-moss motion-reduce:animate-none" />
             Live · 128 orders
           </div>
@@ -131,7 +133,7 @@ export function AppsScene() {
       </div>
 
       {/* Customer's phone, cropped by the scene's bottom edge. */}
-      <div className="absolute top-5 right-3 h-[125%] w-[34%] max-w-[8.5rem] rounded-[1.1rem] border border-line-strong bg-ink-3 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] @md:right-4">
+      <div className="absolute top-5 right-3 h-[125%] w-[34%] max-w-34 rounded-[1.1rem] border border-line-strong bg-ink-3 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] @md:right-4">
         <div className="flex h-full flex-col rounded-[0.8rem] bg-ink-2 px-2 pt-1.5">
           <span className="mx-auto mb-2 block h-1 w-7 rounded-full bg-white/15" />
           <p className="text-[0.85em] text-dim">Arriving in</p>
@@ -165,7 +167,7 @@ export function AppsScene() {
               <span className="flex-1 truncate text-paper">On the way</span>
             </li>
           </ul>
-          <div className="mt-2 flex items-center justify-between rounded-md bg-white/[0.04] px-1.5 py-1 text-[0.82em]">
+          <div className="mt-2 flex items-center justify-between rounded-md bg-white/4 px-1.5 py-1 text-[0.82em]">
             <span className="truncate text-dim">Apple Pay</span>
             <span className="font-mono text-paper">$24.50</span>
           </div>
@@ -174,7 +176,7 @@ export function AppsScene() {
 
       {/* Push notification landing on the phone. */}
       <div
-        className="hs-drop absolute right-3 bottom-[5%] flex w-[56%] max-w-[14rem] items-center gap-1.5 rounded-xl border border-line-strong bg-ink-3/95 p-1.5 shadow-[0_14px_34px_-10px_rgba(0,0,0,0.95)] backdrop-blur-md @md:right-4"
+        className="hs-drop absolute right-3 bottom-[5%] flex w-[56%] max-w-56 items-center gap-1.5 rounded-xl border border-line-strong bg-ink-3/95 p-1.5 shadow-[0_14px_34px_-10px_rgba(0,0,0,0.95)] backdrop-blur-md @md:right-4"
         style={d(1.4)}
       >
         <span className="grid size-[2.2em] shrink-0 place-items-center rounded-lg bg-ember font-display text-[0.95em] font-bold text-ink">
@@ -206,7 +208,7 @@ const STEPS: Step[] = [
   { tool: "gmail.reply", result: "Sent to Sara, with tracking for a new one", delay: 4.3 },
 ];
 
-export function AgentScene() {
+function AgentScene() {
   return (
     <div className="agent-scene absolute inset-0 flex gap-2.5 p-3 @md:gap-3 @md:p-3.5">
       {/* Incoming support email */}
@@ -228,7 +230,7 @@ export function AgentScene() {
           The mug was cracked in the box. Can I get a refund or a new one?
         </p>
         {/* Attached photo of the cracked mug */}
-        <div className="relative mt-auto h-[3.6em] overflow-hidden rounded-md border border-line bg-gradient-to-br from-[#3b2d22] via-[#2a211a] to-[#17130f]">
+        <div className="relative mt-auto h-[3.6em] overflow-hidden rounded-md border border-line bg-linear-to-br from-[#3b2d22] via-[#2a211a] to-[#17130f]">
           <svg
             viewBox="0 0 60 36"
             className="absolute inset-0 size-full"
@@ -263,7 +265,7 @@ export function AgentScene() {
             <li
               key={step.tool}
               className={`hs-pop relative rounded-md border px-1.5 py-1 ${
-                step.approval ? "border-ember/40 bg-ember/[0.06]" : "border-line bg-ink-2"
+                step.approval ? "border-ember/40 bg-ember/6" : "border-line bg-ink-2"
               }`}
               style={d(step.delay)}
             >
@@ -353,12 +355,12 @@ const HITS = [
   { n: "3", x: 62, y: 80, score: "0.81", label: "Handbook" },
 ];
 
-export function RagScene() {
+function RagScene() {
   return (
     <div className="rag-scene absolute inset-0 flex gap-2.5 p-3 @md:gap-3 @md:p-3.5">
       {/* Retrieval: the question among your document chunks. */}
       <div className="relative w-[44%] shrink-0 overflow-hidden rounded-lg border border-line-strong bg-[#121110]">
-        <p className="absolute top-1.5 left-2 z-10 font-mono text-[0.75em] tracking-[0.1em] text-dim uppercase">
+        <p className="absolute top-1.5 left-2 z-10 font-mono text-[0.75em] tracking-widest text-dim uppercase">
           12,480 chunks
         </p>
         <svg className="absolute inset-0 size-full" viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice">
@@ -418,10 +420,10 @@ export function RagScene() {
 
       {/* Conversation */}
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
-        <p className="ml-auto max-w-[94%] rounded-xl rounded-br-sm bg-white/[0.06] px-2 py-1.5 text-[0.95em] leading-snug text-paper">
+        <p className="ml-auto max-w-[94%] rounded-xl rounded-br-sm bg-white/6 px-2 py-1.5 text-[0.95em] leading-snug text-paper">
           Can contractors expense a home-office chair?
         </p>
-        <div className="rounded-xl rounded-bl-sm border border-ember/25 bg-ember/[0.05] px-2 py-1.5">
+        <div className="rounded-xl rounded-bl-sm border border-ember/25 bg-ember/5 px-2 py-1.5">
           <p className="mb-0.5 flex items-center gap-1 font-mono text-[0.72em] tracking-[0.12em] text-ember uppercase">
             <Spark className="size-[1em]" /> People Ops
           </p>
@@ -511,3 +513,43 @@ function Spark({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/**
+ * The hero deck's cards, by service icon: card text, the scene, and what screen
+ * readers get instead of the (decorative) scene. The deck shows a card for each
+ * service in Sanity that has an entry here, in the services' order.
+ */
+export const DECK: Partial<
+  Record<
+    ServiceIcon,
+    { tab: string; title: string; tag: string; blurb: string; description: string; Scene: ComponentType }
+  >
+> = {
+  apps: {
+    tab: "Apps",
+    title: "Web & mobile apps",
+    tag: "Next.js · React Native",
+    blurb: "One product on the web, iOS and Android, with auth, payments and the backend done properly.",
+    description:
+      "Illustration: a food delivery product. A web dispatch map shows the courier riding to the customer, while the customer's phone shows the order arriving in 8 minutes, paid with Apple Pay, and a push notification that the courier is close.",
+    Scene: AppsScene,
+  },
+  agent: {
+    tab: "Agents",
+    title: "AI agents",
+    tag: "MCP · OAuth",
+    blurb: "Agents that act through your own APIs and tools, with scoped access and your sign-off where it matters.",
+    description:
+      "Illustration: a customer emails support that her mug arrived cracked. A support agent looks up the order in Shopify, checks the refund policy, holds the Stripe refund until you approve it, then replies to the customer.",
+    Scene: AgentScene,
+  },
+  rag: {
+    tab: "RAG",
+    title: "RAG assistants",
+    tag: "Your docs · cited",
+    blurb: "Answers drawn from your own documents and data, with every claim linked to the page it came from.",
+    description:
+      "Illustration: an HR assistant searches 12,480 chunks of company documents, finds the closest passages, and answers whether contractors can expense a home-office chair, citing the expense policy and the finance FAQ.",
+    Scene: RagScene,
+  },
+};

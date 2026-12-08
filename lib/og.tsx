@@ -10,7 +10,7 @@ type Props = {
   imageUrl?: string;
 };
 
-/** Shared Open Graph card layout for the home page and project pages. */
+/** Shared Open Graph card layout for the home, project and service pages. */
 export function renderOgImage({ eyebrow, title, subtitle, footer, imageUrl }: Props) {
   return new ImageResponse(
     <div

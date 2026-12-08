@@ -5,7 +5,7 @@ type Window = { hits: number[]; dayStart: number; dayCount: number };
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 
-export const RATE_LIMITS = { perMinute: 8, perDay: 60 } as const;
+const RATE_LIMITS = { perMinute: 8, perDay: 60 } as const;
 
 const buckets = new Map<string, Window>();
 
@@ -44,7 +44,11 @@ function sweep(now: number) {
   }
 }
 
+/**
+ * The visitor's IP as reported by the hosting proxy. On Vercel both headers are set
+ * by the edge network and can't be spoofed; x-real-ip is preferred because it never
+ * carries client-supplied hops.
+ */
 export function clientIp(headers: Headers): string {
-  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || headers.get("x-real-ip") || "unknown";
+  return headers.get("x-real-ip")?.trim() || headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 }

@@ -1,14 +1,7 @@
 import { BoltIcon } from "@sanity/icons/Bolt";
 import { defineField, defineType } from "sanity";
 
-export const SKILL_CATEGORIES = [
-  { title: "AI & Agents", value: "ai" },
-  { title: "Frontend", value: "frontend" },
-  { title: "Backend", value: "backend" },
-  { title: "Mobile", value: "mobile" },
-  { title: "Data", value: "data" },
-  { title: "Cloud & Tools", value: "tools" },
-] as const;
+import { SKILL_CATEGORIES } from "../../lib/options";
 
 export const skillType = defineType({
   name: "skill",

@@ -6,7 +6,7 @@ import { TIME_ZONE } from "@/lib/site";
 
 const format = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: TIME_ZONE.id });
 
-// Ticks once a minute; renders nothing on the server, so there's no hydration mismatch.
+// Re-reads the clock every 30 seconds; renders a placeholder on the server, so there's no hydration mismatch.
 const subscribe = (callback: () => void) => {
   const id = window.setInterval(callback, 30_000);
   return () => window.clearInterval(id);

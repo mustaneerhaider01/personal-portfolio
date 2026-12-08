@@ -4,30 +4,17 @@ import { ArrowUp, RotateCcw, Sparkles, Square, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 
 import { CHAT_LIMITS } from "@/lib/chat/types";
+import type { Faq } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 import { useChat } from "./ChatProvider";
 import { Markdown } from "./Markdown";
 
-export function ChatPanel({ name }: { name: string }) {
-  const {
-    open,
-    setOpen,
-    messages,
-    status,
-    ask,
-    askFaq,
-    stop,
-    reset,
-    faqs,
-    draft,
-    setDraft,
-    inputRef,
-    goToAnchor,
-  } = useChat();
+export function ChatPanel({ firstName }: { firstName: string }) {
+  const { open, setOpen, messages, status, ask, askFaq, stop, reset, faqs, draft, setDraft, inputRef, goToAnchor } =
+    useChat();
   const listRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const firstName = name.split(" ")[0] ?? name;
   const streaming = status === "streaming";
   const asked = new Set(messages.filter((m) => m.role === "user").map((m) => m.content));
   const remainingFaqs = faqs.filter((faq) => !asked.has(faq.question));
@@ -70,13 +57,13 @@ export function ChatPanel({ name }: { name: string }) {
           ? "visible translate-y-0 opacity-100 transition-[transform,translate,scale,opacity]"
           : "pointer-events-none invisible translate-y-6 opacity-0 transition-[transform,translate,scale,opacity,visibility]",
         // md+: a column on the right that the page makes room for.
-        "md:inset-y-0 md:right-0 md:left-auto md:w-[var(--chat-w)] md:border-l md:border-line md:opacity-100",
+        "md:inset-y-0 md:right-0 md:left-auto md:w-(--chat-w) md:border-l md:border-line md:opacity-100",
         open ? "md:translate-x-0" : "md:translate-x-full md:translate-y-0",
         "motion-reduce:transition-none",
       )}
     >
       <header className="flex items-center gap-3 border-b border-line px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-        <div className="relative grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-ember to-ember-deep text-ink">
+        <div className="relative grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-ember to-ember-deep text-ink">
           <Sparkles className="size-4" aria-hidden />
           <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-ink-2 bg-moss" />
         </div>
@@ -118,7 +105,7 @@ export function ChatPanel({ name }: { name: string }) {
       >
         {messages.length === 0 ? (
           <div className="flex flex-col gap-5">
-            <div className="rounded-2xl border border-line bg-white/[0.02] p-4 text-sm leading-relaxed text-mist">
+            <div className="rounded-2xl border border-line bg-white/2 p-4 text-sm leading-relaxed text-mist">
               <p>
                 Hi! I&apos;m an AI assistant trained on {firstName}&apos;s portfolio. Ask about experience, projects,
                 skills or services, or pick a question below.
@@ -141,16 +128,12 @@ export function ChatPanel({ name }: { name: string }) {
                       "max-w-[88%] text-sm leading-relaxed",
                       message.role === "user"
                         ? "rounded-2xl rounded-br-md bg-paper px-3.5 py-2.5 text-ink"
-                        : "rounded-2xl rounded-bl-md border border-line bg-white/[0.03] px-3.5 py-2.5 text-paper/90",
+                        : "rounded-2xl rounded-bl-md border border-line bg-white/3 px-3.5 py-2.5 text-paper/90",
                     )}
                   >
                     {message.role === "assistant" ? (
                       <>
-                        {message.content ? (
-                          <Markdown text={message.content} onAnchor={goToAnchor} />
-                        ) : (
-                          <TypingDots />
-                        )}
+                        {message.content ? <Markdown text={message.content} onAnchor={goToAnchor} /> : <TypingDots />}
                         {streaming && isLast && message.content && (
                           <span className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 animate-pulse bg-ember" />
                         )}
@@ -176,7 +159,7 @@ export function ChatPanel({ name }: { name: string }) {
           <div className="mask-fade-x -mx-3 mb-2.5 flex gap-2 overflow-x-auto px-3 scrollbar-none">
             {remainingFaqs.map((faq) => (
               <button
-                key={faq.id}
+                key={faq._id}
                 type="button"
                 onClick={() => askFaq(faq)}
                 disabled={streaming}
@@ -253,18 +236,18 @@ export function ChatPanel({ name }: { name: string }) {
   );
 }
 
-function FaqList({ faqs, onPick }: { faqs: ReturnType<typeof useChat>["faqs"]; onPick: ReturnType<typeof useChat>["askFaq"] }) {
+function FaqList({ faqs, onPick }: { faqs: Faq[]; onPick: (faq: Faq) => void }) {
   if (!faqs.length) return null;
   return (
     <div>
       <p className="eyebrow mb-3">Suggested</p>
       <ul className="flex flex-col gap-2" data-testid="chat-faqs">
         {faqs.map((faq) => (
-          <li key={faq.id}>
+          <li key={faq._id}>
             <button
               type="button"
               onClick={() => onPick(faq)}
-              className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-white/[0.02] px-4 py-3 text-left text-sm text-paper/90 transition-colors hover:border-ember/40 hover:bg-white/[0.04]"
+              className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-white/2 px-4 py-3 text-left text-sm text-paper/90 transition-colors hover:border-ember/40 hover:bg-white/4"
             >
               {faq.question}
               <ArrowUp

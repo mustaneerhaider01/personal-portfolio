@@ -4,29 +4,41 @@ import { cache } from "react";
 
 import type { SITE_CONTENT_QUERY_RESULT } from "@/sanity.types";
 import { sanityFetch } from "@/sanity/lib/live";
+import { SKILL_CATEGORIES } from "@/sanity/lib/options";
 import { SITE_CONTENT_QUERY } from "@/sanity/lib/queries";
 
-import { SERVICE_SLUGS, type Service, type ServiceIcon } from "./site";
-import { slugify } from "./utils";
+import { SERVICE_SLUGS } from "./site";
+import { firstNameOf } from "./utils";
+
+/*
+ * App-facing content types. They are the generated query types (sanity.types.ts,
+ * `npm run typegen`) with optional fields defaulted and a few derived values added,
+ * so components never deal with nulls the content model already rules out.
+ */
 
 type Raw = SITE_CONTENT_QUERY_RESULT;
-type RawProject = Raw["projects"][number];
 type RawSkill = Raw["skills"][number];
+type RawService = Raw["services"][number];
+type RawProfile = NonNullable<Raw["profile"]>;
 
-export type SkillCategory = "ai" | "frontend" | "backend" | "mobile" | "data" | "tools";
-
+type SkillCategory = (typeof SKILL_CATEGORIES)[number]["value"];
 export type Skill = RawSkill & { category: SkillCategory };
-export type Project = Omit<RawProject, "slug" | "technologies"> & {
-  slug: string;
-  technologies: Skill[];
-};
+export type Project = Omit<Raw["projects"][number], "technologies"> & { technologies: Skill[] };
 export type Experience = Omit<Raw["experiences"][number], "technologies"> & { technologies: Skill[] };
-export type Profile = Omit<NonNullable<Raw["profile"]>, "deliveryProcess"> & {
-  headline: string;
+export type Profile = Omit<RawProfile, "heroIntro" | "deliveryProcess"> & {
+  firstName: string;
   heroIntro: string;
-  deliveryProcess: Array<{ title: string; text: string }>;
+  deliveryProcess: NonNullable<RawProfile["deliveryProcess"]>;
 };
 export type Faq = Raw["faqs"][number];
+
+type ListField = "deliverables" | "outcomes" | "scope" | "useCases" | "stack" | "faqs" | "keywords";
+
+/** A service, all of it edited in Sanity: its home card and its own page. */
+export type Service = Omit<RawService, ListField> & {
+  /** URL slug of the detail page, /services/[slug]. */
+  slug: string;
+} & { [K in ListField]: NonNullable<RawService[K]> };
 
 export type SiteContent = {
   profile: Profile;
@@ -38,15 +50,6 @@ export type SiteContent = {
   faqs: Faq[];
 };
 
-export const SKILL_CATEGORY_LABELS: Record<SkillCategory, string> = {
-  ai: "AI & Agents",
-  frontend: "Frontend",
-  backend: "Backend",
-  mobile: "Mobile",
-  data: "Data",
-  tools: "Cloud & Tools",
-};
-
 const CATEGORY_HINTS: Array<[RegExp, SkillCategory]> = [
   [/claude|openai|llm|langchain|mcp|rag|agent|\bai\b/i, "ai"],
   [/react native|expo|swift|kotlin|flutter/i, "mobile"],
@@ -55,65 +58,33 @@ const CATEGORY_HINTS: Array<[RegExp, SkillCategory]> = [
   [/postgres|mongo|mysql|redis|drizzle|prisma|sequelize/i, "data"],
 ];
 
-function inferCategory(skill: RawSkill): SkillCategory {
-  const explicit = skill.category as SkillCategory | null | undefined;
-  if (explicit && explicit in SKILL_CATEGORY_LABELS) return explicit;
-  return CATEGORY_HINTS.find(([pattern]) => pattern.test(skill.title))?.[1] ?? "tools";
+/** The skill's category from Sanity, or one inferred from its title when it's left empty. */
+const toSkill = (skill: RawSkill): Skill => ({
+  ...skill,
+  category: skill.category ?? CATEGORY_HINTS.find(([pattern]) => pattern.test(skill.title))?.[1] ?? "tools",
+});
+
+function toService(service: RawService): Service {
+  return {
+    ...service,
+    // Sanity validation keeps icons unique, so each service gets its own URL.
+    slug: SERVICE_SLUGS[service.icon],
+    deliverables: service.deliverables ?? [],
+    outcomes: service.outcomes ?? [],
+    scope: service.scope ?? [],
+    useCases: service.useCases ?? [],
+    stack: service.stack ?? [],
+    faqs: service.faqs ?? [],
+    keywords: service.keywords ?? [],
+  };
 }
 
-const toSkill = (skill: RawSkill): Skill => ({ ...skill, category: inferCategory(skill) });
-
-function withUniqueSlugs(projects: RawProject[]): Project[] {
-  const seen = new Set<string>();
-  return projects.map((project) => {
-    const base = project.slug || slugify(project.title) || project._id;
-    let slug = base;
-    for (let i = 2; seen.has(slug); i++) slug = `${base}-${i}`;
-    seen.add(slug);
-    return { ...project, slug, technologies: (project.technologies ?? []).map(toSkill) };
-  });
-}
-
-const SERVICE_ICONS: readonly ServiceIcon[] = ["apps", "agent", "rag", "llm"];
-
-function toServiceIcon(icon: string | null | undefined, index: number): ServiceIcon {
-  return SERVICE_ICONS.find((value) => value === icon) ?? SERVICE_ICONS[index % SERVICE_ICONS.length] ?? "apps";
-}
-
-export function normalizeContent(raw: Raw): SiteContent {
-  if (!raw.profile) {
-    throw new Error("Sanity has no pageInfo document. Create the Profile in /studio.");
-  }
-  const seenSlugs = new Set<string>();
-  const services: Service[] = raw.services.map((service, index) => {
-    const icon = toServiceIcon(service.icon, index);
-    let slug = SERVICE_SLUGS[icon];
-    for (let i = 2; seenSlugs.has(slug); i++) slug = `${SERVICE_SLUGS[icon]}-${i}`;
-    seenSlugs.add(slug);
-    return {
-      _id: service._id,
-      slug,
-      icon,
-      title: service.title,
-      summary: service.summary,
-      deliverables: service.deliverables ?? [],
-      shortTitle: service.shortTitle || service.title,
-      headline: service.headline || service.title,
-      intro: service.intro ?? "",
-      projectNoun: service.projectNoun || service.title,
-      outcomes: service.outcomes ?? [],
-      scope: service.scope ?? [],
-      useCases: service.useCases ?? [],
-      stack: service.stack ?? [],
-      faqs: service.faqs ?? [],
-      keywords: service.keywords ?? [],
-    };
-  });
-
+function normalizeContent(raw: Raw): SiteContent {
+  if (!raw.profile) throw new Error("Sanity has no pageInfo document. Create the Profile in /studio.");
   return {
     profile: {
       ...raw.profile,
-      headline: raw.profile.headline ?? "",
+      firstName: firstNameOf(raw.profile.name),
       heroIntro: raw.profile.heroIntro ?? "",
       deliveryProcess: raw.profile.deliveryProcess ?? [],
     },
@@ -122,9 +93,9 @@ export function normalizeContent(raw: Raw): SiteContent {
       ...experience,
       technologies: (experience.technologies ?? []).map(toSkill),
     })),
-    projects: withUniqueSlugs(raw.projects),
+    projects: raw.projects.map((project) => ({ ...project, technologies: (project.technologies ?? []).map(toSkill) })),
     skills: raw.skills.map(toSkill),
-    services,
+    services: raw.services.map(toService),
     faqs: raw.faqs,
   };
 }
@@ -167,13 +138,11 @@ export function yearsOfExperience(content: SiteContent): number {
   return Math.max(1, Math.floor((Date.now() - Math.min(...starts)) / (365.25 * 24 * 3600 * 1000)));
 }
 
+/** Skills grouped by category, in the Studio's category order, without empty groups. */
 export function groupSkills(skills: Skill[]): Array<{ category: SkillCategory; label: string; skills: Skill[] }> {
-  const order: SkillCategory[] = ["ai", "frontend", "backend", "mobile", "data", "tools"];
-  return order
-    .map((category) => ({
-      category,
-      label: SKILL_CATEGORY_LABELS[category],
-      skills: skills.filter((skill) => skill.category === category),
-    }))
-    .filter((group) => group.skills.length > 0);
+  return SKILL_CATEGORIES.map(({ value, title }) => ({
+    category: value,
+    label: title,
+    skills: skills.filter((skill) => skill.category === value),
+  })).filter((group) => group.skills.length > 0);
 }

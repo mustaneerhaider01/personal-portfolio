@@ -2,15 +2,14 @@ export function cn(...classes: Array<string | false | null | undefined>): string
   return classes.filter(Boolean).join(" ");
 }
 
-export function slugify(input: string): string {
-  return input
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 96);
-}
+/** 1 → "01": the two-digit counters on cards, steps and nav items. */
+export const pad2 = (value: number) => String(value).padStart(2, "0");
+
+/** "a role" or "an engineer". */
+export const withArticle = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
+
+/** First word of a full name. */
+export const firstNameOf = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
 const monthYear = new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -42,3 +41,10 @@ export function excerpt(text: string, max = 160): string {
   if (base.length <= max) return base;
   return `${base.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
 }
+
+/** Splits text into paragraphs at blank lines. */
+export const paragraphs = (text: string | null | undefined) =>
+  (text ?? "")
+    .split(/\n{2,}/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);

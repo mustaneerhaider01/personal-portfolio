@@ -1,7 +1,10 @@
+import { notFound } from "next/navigation";
+
 import { getProjectBySlug, getSiteContent } from "@/lib/content";
 import { OG_SIZE, renderOgImage } from "@/lib/og";
 import { excerpt } from "@/lib/utils";
 
+// Static so the image is prerendered with its page (generateImageMetadata would make it on-demand).
 export const alt = "Project case study";
 export const size = OG_SIZE;
 export const contentType = "image/png";
@@ -14,9 +17,7 @@ export async function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const result = await getProjectBySlug(slug);
-  if (!result) {
-    return renderOgImage({ eyebrow: "Case study", title: "Project", subtitle: "", footer: "" });
-  }
+  if (!result) notFound();
   const { project, content } = result;
   const screenshot = project.image?.asset?.url;
   return renderOgImage({

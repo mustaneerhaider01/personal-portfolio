@@ -1,6 +1,6 @@
 import type { StructureResolver } from "sanity/structure";
 
-export const PAGE_INFO_ID = "6f75a3dd-26a8-481d-ac29-284f178bae43";
+const PAGE_INFO_ID = "6f75a3dd-26a8-481d-ac29-284f178bae43";
 
 export const structure: StructureResolver = (S) =>
   S.list()

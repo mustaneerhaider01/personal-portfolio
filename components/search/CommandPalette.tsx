@@ -15,24 +15,19 @@ import {
   Wrench,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { openBooking } from "@/components/booking/BookCallLink";
 import { useChat } from "@/components/chat/ChatProvider";
 import { SEARCH_GROUP_ORDER, type SearchIcon, type SearchItem } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
+import { OPEN_PALETTE_EVENT, useIsMac } from "./shortcut";
+
 /**
  * ⌘K / Ctrl+K command palette: jump to pages and services, run quick
  * actions, or send whatever was typed to the AI assistant. Also opens with "/".
  */
-
-const OPEN_EVENT = "palette:open";
-
-/** Open the palette from anywhere (e.g. the header search button). */
-export function openCommandPalette() {
-  window.dispatchEvent(new Event(OPEN_EVENT));
-}
 
 const ICONS: Record<SearchIcon, typeof Search> = {
   book: CalendarDays,
@@ -44,17 +39,6 @@ const ICONS: Record<SearchIcon, typeof Search> = {
   page: FileText,
   service: Wrench,
 };
-
-const subscribeNothing = () => () => {};
-
-/** True on Apple platforms, where the shortcut is ⌘K rather than Ctrl K. */
-export function useIsMac(): boolean {
-  return useSyncExternalStore(
-    subscribeNothing,
-    () => /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent),
-    () => false,
-  );
-}
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -110,10 +94,10 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
       }
     };
     window.addEventListener("keydown", onKey);
-    window.addEventListener(OPEN_EVENT, show);
+    window.addEventListener(OPEN_PALETTE_EVENT, show);
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener(OPEN_EVENT, show);
+      window.removeEventListener(OPEN_PALETTE_EVENT, show);
     };
   }, [open, show, hide]);
 
@@ -218,12 +202,15 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
   const rowOf = new Map(results.map((item, index) => [item.id, index]));
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-start justify-center px-3 pt-[max(1rem,10vh)] @container"
+      className="@container fixed inset-0 z-80 flex items-start justify-center px-3 pt-[max(1rem,10vh)]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) hide();
       }}
     >
-      <div aria-hidden className="palette-backdrop pointer-events-none absolute inset-0 bg-ink/75 backdrop-blur-[3px]" />
+      <div
+        aria-hidden
+        className="palette-backdrop pointer-events-none absolute inset-0 bg-ink/75 backdrop-blur-[3px]"
+      />
       <div
         role="dialog"
         aria-modal="true"
@@ -260,13 +247,23 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
           </button>
         </div>
 
-        <div ref={listRef} id={listId} data-lenis-prevent role="listbox" aria-label="Results" className="palette-list min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+        <div
+          ref={listRef}
+          id={listId}
+          data-lenis-prevent
+          role="listbox"
+          aria-label="Results"
+          className="palette-list min-h-0 flex-1 overflow-y-auto overscroll-contain p-2"
+        >
           {SEARCH_GROUP_ORDER.map((group) => {
             const groupItems = results.filter((item) => item.group === group);
             if (!groupItems.length) return null;
             return (
               <div key={group} role="group" aria-label={group}>
-                <p aria-hidden className="px-3 pt-3 pb-1.5 font-mono text-[0.62rem] tracking-[0.16em] text-dim uppercase">
+                <p
+                  aria-hidden
+                  className="px-3 pt-3 pb-1.5 font-mono text-[0.62rem] tracking-[0.16em] text-dim uppercase"
+                >
                   {group}
                 </p>
                 {groupItems.map((item) => {
@@ -295,7 +292,10 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
                         </span>
                       )}
                       <ArrowRight
-                        className={cn("size-3.5 shrink-0 text-ember transition-opacity", selected ? "opacity-100" : "opacity-0")}
+                        className={cn(
+                          "size-3.5 shrink-0 text-ember transition-opacity",
+                          selected ? "opacity-100" : "opacity-0",
+                        )}
                         aria-hidden
                       />
                     </div>
@@ -314,27 +314,5 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
         </div>
       </div>
     </div>
-  );
-}
-
-/** Header button that opens the palette: a pill with the shortcut, or an icon on small screens. */
-export function SearchTrigger({ className }: { className?: string }) {
-  const isMac = useIsMac();
-  return (
-    <button
-      type="button"
-      onClick={openCommandPalette}
-      aria-label="Search"
-      aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
-      data-testid="search-trigger"
-      className={cn(
-        "group flex h-10 items-center gap-2 rounded-full border border-line-strong text-mist transition-colors hover:border-ember/60 hover:text-paper",
-        "w-10 justify-center @2xl:w-auto @2xl:px-3.5",
-        className,
-      )}
-    >
-      <Search className="size-4" aria-hidden />
-      <kbd className="hidden font-mono text-[0.7rem] tracking-wide @2xl:inline">{isMac ? "⌘ K" : "Ctrl K"}</kbd>
-    </button>
   );
 }

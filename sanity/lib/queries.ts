@@ -19,7 +19,7 @@ const projectProjection = /* groq */ `{
   "technologies": technologies[]->${skillProjection}
 }`;
 
-/** Everything the home page, chat and SEO routes need, in one round trip. */
+/** Everything the pages, chat and SEO routes need, in one round trip. */
 export const SITE_CONTENT_QUERY = defineQuery(`{
   "profile": *[_type == "pageInfo"][0]{
     _id,
@@ -34,7 +34,6 @@ export const SITE_CONTENT_QUERY = defineQuery(`{
     email,
     phoneNumber,
     location,
-    address,
     "heroImage": heroImage${imageProjection},
     "avatar": avatar${imageProjection},
     "profilePic": profilePic${imageProjection}

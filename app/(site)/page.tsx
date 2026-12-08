@@ -38,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       siteName: profile.name,
       locale: "en_US",
-      firstName: profile.name.split(" ")[0],
+      firstName: profile.firstName,
       lastName: profile.name.split(" ").slice(1).join(" ") || undefined,
     },
     twitter: { card: "summary_large_image", title, description },
