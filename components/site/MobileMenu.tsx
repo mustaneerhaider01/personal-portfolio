@@ -6,7 +6,6 @@ import { BookCallLink } from "@/components/booking/BookCallLink";
 import type { SiteContent } from "@/lib/content";
 import { BOOK_CALL_LABEL } from "@/lib/copy";
 import { NAV_ITEMS } from "@/lib/site";
-import { pad2 } from "@/lib/utils";
 
 import { SocialIcon } from "./SocialIcon";
 
@@ -60,7 +59,6 @@ export function MobileMenu({
                 aria-current={activeId === item.id ? "true" : undefined}
                 className="group flex items-baseline gap-4 py-3 text-paper"
               >
-                <span className="menu-item-index w-6 font-mono text-xs text-ember">{pad2(index + 1)}</span>
                 <span className="menu-item-mask">
                   <span className="menu-item-label font-display text-[2.6rem] leading-[1.05] font-semibold tracking-tight transition-colors duration-300 group-hover:text-ember">
                     {item.label}

@@ -15,7 +15,7 @@ export function Experience({ content }: { content: SiteContent }) {
       className="relative border-t border-divider bg-ink-2/40"
     >
       <div className="container-page section-y">
-        <SectionHeading id="experience-title" index={4} eyebrow="Experience" title="Where I've *done the work*" />
+        <SectionHeading id="experience-title" eyebrow="Experience" title="Where I've *done the work*" />
 
         <ol className="relative">
           {content.experiences.map((experience, index) => (

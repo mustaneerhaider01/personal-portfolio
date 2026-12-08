@@ -657,7 +657,6 @@ html:not([data-reveal-js]) [data-reveal="words"]:not([data-inview]) .word-mask >
   transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1) calc(0.3s + var(--i) * 0.09s);
 }
 
-.menu-item-index,
 .menu-item-arrow {
   opacity: 0;
   transform: translateX(-8px);
@@ -667,7 +666,7 @@ html:not([data-reveal-js]) [data-reveal="words"]:not([data-inview]) .word-mask >
     transform 0.25s ease;
 }
 
-.mobile-menu[data-state="open"] :is(.menu-item-index, .menu-item-arrow) {
+.mobile-menu[data-state="open"] .menu-item-arrow {
   opacity: 1;
   transform: none;
   transition:

@@ -13,7 +13,6 @@ export function Services({ services }: { services: Service[] }) {
       <div className="container-page">
         <SectionHeading
           id="services-title"
-          index={2}
           eyebrow="Services"
           title="What I can build *for you*"
           intro="Hands-on engineering for businesses, from the first prototype to a product in production."

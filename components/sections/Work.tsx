@@ -11,7 +11,6 @@ export function Work({ projects }: { projects: Project[] }) {
       <div className="container-page section-y">
         <SectionHeading
           id="work-title"
-          index={3}
           eyebrow="Selected work"
           title="Things I've *shipped*"
           intro="Products, platforms and experiments, from AI-powered internal tools to consumer apps."

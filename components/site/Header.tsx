@@ -10,7 +10,7 @@ import { AvailabilityDot } from "@/components/ui/AvailabilityDot";
 import type { SiteContent } from "@/lib/content";
 import { AVAILABILITY } from "@/lib/copy";
 import { NAV_ITEMS } from "@/lib/site";
-import { cn, pad2 } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 import { MobileMenu } from "./MobileMenu";
 
@@ -127,24 +127,16 @@ export function Header({
 
           <nav aria-label="Primary" className="hidden @3xl:flex @3xl:flex-1 @3xl:justify-center">
             <ul className="flex items-center gap-1">
-              {NAV_ITEMS.map((item, index) => (
+              {NAV_ITEMS.map((item) => (
                 <li key={item.id}>
                   <Link
                     href={item.href}
                     aria-current={activeId === item.id ? "true" : undefined}
                     className={cn(
-                      "group flex items-baseline gap-1.5 rounded-full px-2.5 py-2 text-sm transition-colors @5xl:px-3",
+                      "flex items-baseline rounded-full px-2.5 py-2 text-sm transition-colors @5xl:px-3",
                       activeId === item.id ? "text-paper" : "text-mist hover:text-paper",
                     )}
                   >
-                    <span
-                      className={cn(
-                        "hidden font-mono text-[0.65rem] transition-colors @5xl:inline",
-                        activeId === item.id ? "text-ember" : "text-dim group-hover:text-ember",
-                      )}
-                    >
-                      {pad2(index + 1)}
-                    </span>
                     {item.label}
                   </Link>
                 </li>

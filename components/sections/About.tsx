@@ -25,7 +25,6 @@ export function About({ content }: { content: SiteContent }) {
       <div className="container-page section-y">
         <SectionHeading
           id="about-title"
-          index={1}
           eyebrow="About"
           title="Engineer by training, *product builder* by habit."
         />
