@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE3A8"/>
+      <stop offset="0.45" stop-color="#FFB020"/>
+      <stop offset="1" stop-color="#FF7A1A"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#09090B"/>
+  <!-- Angular M: sharp peaks and a deep V -->
+  <path d="M16 48V20L32 41L48 20V48" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="butt"/>
+  <!-- Node floating between the peaks -->
+  <circle cx="32" cy="19" r="4.25" fill="#F1EDE6"/>
+</svg>

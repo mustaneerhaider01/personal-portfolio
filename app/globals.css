@@ -1,15 +1,1184 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-@layer components {
-  .contactInput {
-    @apply outline-none bg-slate-400/10 rounded-sm px-6 py-4 border-b border-[#242424]
-    text-gray-500 placeholder-gray-500 transition-all focus:border-[#F7AB0A]/40
-    focus:text-[#F7AB0A]/40 hover:border-[#F7AB0A]/40;
+/* ------------------------------------------------------------------
+   Design tokens (Tailwind v4 CSS-first config)
+   ------------------------------------------------------------------ */
+@theme {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-ink: #09090b;
+  --color-ink-2: #111114;
+  --color-ink-3: #18181c;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+  /* Full-width rules between page sections. */
+  --color-divider: rgb(255 255 255 / 0.13);
+  --color-paper: #f1ede6;
+  --color-mist: #a3a19b;
+  --color-dim: #85837d;
+  --color-ember: #ffb020;
+  --color-ember-deep: #ff7a1a;
+  --color-moss: #7ee2a8;
+  /* The chat launcher's softer gold ring and status dot. */
+  --color-gold: #dead55;
+  --color-gold-deep: #4c3d23;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-soft-pulse: soft-pulse 2s ease-in-out infinite;
+
+  @keyframes soft-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+@layer base {
+  :root {
+    color-scheme: dark;
+    --chat-w: min(420px, 40vw);
+    --header-h: 4.25rem;
+    /* The page's right inset: set to --chat-w while the chat panel is open (md+). */
+    --chat-offset: 0px;
   }
 
-  .invalidInput {
-    @apply border-red-500/60 placeholder-red-500/60 hover:border-red-500/60;
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+
+  body {
+    @apply bg-ink font-sans text-paper antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  ::selection {
+    background: var(--color-ember);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Layout: chat panel takes its own space from md up
+   ------------------------------------------------------------------ */
+@layer components {
+  @media (min-width: 48rem) {
+    .site-shell[data-chat="open"] {
+      --chat-offset: var(--chat-w);
+    }
+  }
+
+  .site-main {
+    padding-right: var(--chat-offset);
+    transition: padding-right 0.5s var(--ease-out-expo);
+  }
+
+  .site-header {
+    right: var(--chat-offset);
+    transition: right 0.5s var(--ease-out-expo);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-main,
+    .site-header {
+      transition: none;
+    }
+  }
+
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Warm, faintly gold lines to sit with the ember accent. */
+  .grid-lines {
+    --grid-line: rgb(255 214 150 / 0.07);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black 30%, transparent 75%);
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-7xl px-5 @2xl:px-12;
+}
+
+/* Vertical rhythm shared by every content section. */
+@utility section-y {
+  @apply py-18 @4xl:py-25;
+}
+
+/* Page titles (h1) and the closing calls to action. */
+@utility heading-display {
+  @apply text-[clamp(2.5rem,1.1rem+3.6cqi,4.25rem)] leading-[1.02] font-bold tracking-[-0.04em] text-balance;
+}
+
+/* Section titles (h2). */
+@utility heading-section {
+  @apply text-[clamp(2.1rem,1.3rem+2.8cqi,3rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-balance;
+}
+
+@utility eyebrow {
+  @apply font-mono text-[0.7rem] font-medium tracking-[0.18em] text-mist uppercase;
+}
+
+@utility card {
+  @apply rounded-3xl border border-line bg-ink-2/70 backdrop-blur-sm;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium whitespace-nowrap transition-[background-color,color,border-color,transform,scale] duration-300 ease-out-expo active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-paper text-ink hover:bg-ember;
+  position: relative;
+  isolation: isolate;
+
+  /* Soft gold glow that fades in as the button turns gold. Only opacity animates,
+     so it stays on the compositor (no repaints). */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow:
+      0 0 18px 1px rgb(255 176 32 / 0.28),
+      0 8px 28px -8px rgb(255 176 32 / 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s var(--ease-out-expo);
+  }
+  @media (hover: hover) {
+    &:hover::after {
+      opacity: 1;
+    }
+  }
+  &:focus-visible::after {
+    opacity: 1;
+  }
+}
+
+@utility btn-ghost {
+  @apply btn border border-line-strong text-paper hover:border-paper/40 hover:bg-white/5;
+}
+
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white/3 px-2.5 py-1 text-xs text-mist;
+}
+
+@utility link-underline {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.4s var(--ease-out-expo);
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 1px;
+  }
+}
+
+/*
+ * Hero exit: as the page scrolls through the first 85% of a screen, the hero
+ * content fades out, recedes (scale 0.94) and blurs (6px). Scroll-driven, so it
+ * runs off the main thread; skipped where unsupported or with reduced motion.
+ */
+@keyframes hero-exit {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+    filter: blur(6px);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Two columns: the whole hero recedes over the first screen of scroll. */
+    @container (min-width: 64rem) {
+      .hero-exit {
+        animation: hero-exit linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 85vh;
+      }
+    }
+    /* Stacked: the text and the service deck each recede as they leave the top,
+       so the deck isn't already blurred when you scroll down to it. */
+    @container (max-width: 63.99rem) {
+      .hero-exit > * {
+        animation: hero-exit linear both;
+        animation-timeline: view();
+        animation-range: exit 0% exit 100%;
+      }
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Custom "comet" cursor (components/ui/CustomCursor.tsx).
+   Only active once JS adds .has-custom-cursor (fine pointers, motion allowed).
+   ------------------------------------------------------------------ */
+.custom-cursor {
+  display: none;
+}
+
+.has-custom-cursor .custom-cursor {
+  display: block;
+}
+
+.has-custom-cursor,
+.has-custom-cursor * {
+  cursor: none !important;
+}
+
+/* Typing fields keep the native I-beam. */
+.has-custom-cursor :is(input, textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
+
+.custom-cursor-ring,
+.custom-cursor-dot,
+.custom-cursor-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.custom-cursor-ring {
+  z-index: 100; /* above every overlay (search palette is z-80); the system cursor is hidden */
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid rgb(241 237 230 / 0.35);
+  background: transparent;
+  transition:
+    width 0.45s var(--ease-out-expo),
+    height 0.45s var(--ease-out-expo),
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    opacity 0.3s ease;
+}
+
+.custom-cursor-ring[data-mode="hover"] {
+  width: 58px;
+  height: 58px;
+  border-color: rgb(255 176 32 / 0.9);
+  background-color: rgb(255 176 32 / 0.08);
+  /* Dark outer edge keeps the ring readable over gold or cream buttons. */
+  box-shadow: 0 0 0 1px rgb(9 9 11 / 0.55);
+}
+
+.custom-cursor-ring[data-mode="label"] {
+  width: 86px;
+  height: 86px;
+  border-color: transparent;
+  background-color: var(--color-paper);
+}
+
+.custom-cursor-ring[data-mode="text"],
+.custom-cursor-ring[data-visible="false"] {
+  opacity: 0;
+}
+
+.custom-cursor-label {
+  z-index: 101;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.custom-cursor-ring[data-mode="label"] ~ .custom-cursor-label {
+  opacity: 1;
+}
+
+.custom-cursor-dot {
+  z-index: 102;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-ember);
+  transition: opacity 0.2s ease;
+}
+
+.custom-cursor-dot:is([data-mode="label"], [data-mode="text"], [data-visible="false"]) {
+  opacity: 0;
+}
+
+/* ------------------------------------------------------------------
+   Cursor-following spotlight for hover cards ([data-spotlight]).
+   SpotlightTracker sets --spot-x / --spot-y from the pointer.
+   ------------------------------------------------------------------ */
+[data-spotlight] {
+  isolation: isolate;
+}
+
+/* Soft gold glow under the content, centred on the cursor. */
+[data-spotlight]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgb(255 176 32 / 0.1),
+    transparent 65%
+  );
+  transition: opacity 0.4s ease;
+}
+
+/* The 1px border lights up nearest the cursor. */
+[data-spotlight]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    240px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgb(255 176 32 / 0.75),
+    transparent 70%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  transition: opacity 0.4s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-spotlight]:hover::before,
+  [data-spotlight]:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Scroll reveals (RevealObserver adds [data-inview]).
+   Reveal targets are hidden straight from the server HTML, so there is no
+   flash before first paint and no inline script is needed. If JavaScript
+   never starts (RevealObserver sets [data-reveal-js] on <html>), a delayed
+   CSS animation shows everything after 4s.
+   ------------------------------------------------------------------ */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* Room for descenders and italic overhang, without shifting layout. */
+  padding: 0 0.06em 0.1em;
+  margin: 0 -0.06em -0.1em;
+}
+
+.word-mask > span {
+  display: inline-block;
+}
+
+[data-reveal] {
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--d, 0s);
+}
+
+/* <Reveal> sets --reveal-y for blocks that travel further. */
+[data-reveal]:not([data-inview]) {
+  opacity: 0;
+  transform: translateY(var(--reveal-y, 22px));
+}
+
+/* Headings: the block stays put; each word rises out of its mask. */
+[data-reveal="words"],
+[data-reveal="words"]:not([data-inview]) {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+[data-reveal="words"] .word-mask > span {
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--i, 0) * 50ms + var(--d, 0s));
+}
+
+[data-reveal="words"]:not([data-inview]) .word-mask > span {
+  transform: translateY(108%);
+}
+
+/* No-JavaScript fallback. */
+html:not([data-reveal-js]) [data-reveal]:not([data-reveal="words"], [data-inview]),
+html:not([data-reveal-js]) [data-reveal="words"]:not([data-inview]) .word-mask > span {
+  animation: reveal-fallback 0.6s ease-out 4s forwards;
+}
+
+@keyframes reveal-fallback {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal]:not([data-inview]),
+  [data-reveal="words"]:not([data-inview]) .word-mask > span {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Scroll indicator: no visible track, just a slim 4px gold thumb.
+   ------------------------------------------------------------------ */
+
+/* Chrome, Edge, Safari. (Setting scrollbar-color would disable these in Chrome 121+.) */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(255 176 32 / 0.5);
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: var(--color-ember);
+}
+
+/* Firefox: thinnest standard bar in the same gold. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 176 32 / 0.5) transparent;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Mobile menu (components/site/Header.tsx)
+   ------------------------------------------------------------------ */
+
+/* Hamburger ↔ X: lines slide together, then rotate; closing reverses the order.
+   Transforms only (outer span slides, inner bar rotates/scales), so no layout or paint. */
+.menu-icon {
+  position: relative;
+  display: block;
+  width: 24px;
+  height: 9px;
+}
+
+.menu-icon-line {
+  position: absolute;
+  top: calc(50% - 0.75px);
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  transition: transform 0.24s cubic-bezier(0.65, 0, 0.35, 1) 0.24s;
+}
+
+.menu-icon-line:first-child {
+  transform: translateY(-3.75px);
+}
+
+.menu-icon-line:last-child {
+  transform: translateY(3.75px);
+}
+
+.menu-icon-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: center;
+  transition: transform 0.28s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Shorter bottom line at rest, extending on hover. */
+.menu-icon-line:last-child > .menu-icon-bar {
+  transform-origin: left center;
+  transform: scaleX(0.66);
+}
+
+@media (hover: hover) {
+  [data-state="closed"]:hover > .menu-icon > .menu-icon-line:last-child > .menu-icon-bar {
+    transform: scaleX(1);
+  }
+}
+
+[data-state="open"] > .menu-icon > .menu-icon-line {
+  transform: translateY(0);
+  transition: transform 0.24s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+[data-state="open"] > .menu-icon > .menu-icon-line > .menu-icon-bar {
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) 0.22s;
+}
+
+[data-state="open"] > .menu-icon > .menu-icon-line:first-child > .menu-icon-bar {
+  transform: rotate(45deg);
+}
+
+[data-state="open"] > .menu-icon > .menu-icon-line:last-child > .menu-icon-bar {
+  transform-origin: center;
+  transform: rotate(-45deg);
+}
+
+/* Overlay: a circle that grows out of the toggle, and shrinks back into it.
+   Run as one-off animations so the clip is removed once the menu is fully open:
+   while the links animate, nothing is masked (no per-frame re-rasterising). */
+.mobile-menu {
+  visibility: hidden;
+  clip-path: circle(0px at var(--menu-x, calc(100% - 2.2rem)) var(--menu-y, 2.1rem));
+  transition: visibility 0s linear 0.8s;
+}
+
+.mobile-menu[data-state="open"] {
+  visibility: visible;
+  clip-path: none;
+  transition: visibility 0s;
+  animation: menu-circle-open 0.9s cubic-bezier(0.76, 0, 0.24, 1) backwards;
+}
+
+/* Only animate the close after the menu has been opened once (not on page load). */
+.mobile-menu[data-state="closed"][data-ever-opened] {
+  animation: menu-circle-close 0.6s cubic-bezier(0.76, 0, 0.24, 1) 0.18s both;
+}
+
+@keyframes menu-circle-open {
+  from {
+    clip-path: circle(0px at var(--menu-x, calc(100% - 2.2rem)) var(--menu-y, 2.1rem));
+  }
+  to {
+    clip-path: circle(150vmax at var(--menu-x, calc(100% - 2.2rem)) var(--menu-y, 2.1rem));
+  }
+}
+
+@keyframes menu-circle-close {
+  from {
+    clip-path: circle(150vmax at var(--menu-x, calc(100% - 2.2rem)) var(--menu-y, 2.1rem));
+  }
+  to {
+    clip-path: circle(0px at var(--menu-x, calc(100% - 2.2rem)) var(--menu-y, 2.1rem));
+  }
+}
+
+/* Links rise out of a mask with a slight tilt, one after another. */
+.menu-item {
+  position: relative;
+}
+
+.menu-item-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.menu-item-label {
+  display: inline-block;
+  transform: translateY(115%) rotate(7deg);
+  transform-origin: 0% 100%;
+  will-change: transform;
+  backface-visibility: hidden;
+  /* Closing: quick, all together. */
+  transition: transform 0.4s cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+.mobile-menu[data-state="open"] .menu-item-label {
+  transform: none;
+  transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1) calc(0.3s + var(--i) * 0.09s);
+}
+
+.menu-item-index,
+.menu-item-arrow {
+  opacity: 0;
+  transform: translateX(-8px);
+  will-change: opacity, transform;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.mobile-menu[data-state="open"] :is(.menu-item-index, .menu-item-arrow) {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s ease calc(0.5s + var(--i) * 0.09s),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(0.5s + var(--i) * 0.09s);
+}
+
+/* A hairline draws in under each link. */
+.menu-item-rule {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: var(--color-line);
+  transform: scaleX(0);
+  transform-origin: left;
+  will-change: transform;
+  transition: transform 0.35s ease;
+}
+
+.mobile-menu[data-state="open"] .menu-item-rule {
+  transform: scaleX(1);
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) calc(0.36s + var(--i) * 0.09s);
+}
+
+.menu-footer {
+  opacity: 0;
+  transform: translateY(18px);
+  will-change: opacity, transform;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.mobile-menu[data-state="open"] .menu-footer {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.8s ease calc(0.4s + var(--i) * 0.09s),
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1) calc(0.4s + var(--i) * 0.09s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu,
+  .mobile-menu *,
+  .menu-icon-line,
+  .menu-icon-bar {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+/* ------------------------------------------------------------------
+   FAQ accordions: animate open/close where the browser supports it
+   ------------------------------------------------------------------ */
+@supports (interpolate-size: allow-keywords) {
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+  .faq::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size 0.45s var(--ease-out-expo),
+      opacity 0.35s ease,
+      content-visibility 0.45s allow-discrete;
+  }
+  .faq[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Command palette
+   ------------------------------------------------------------------ */
+@keyframes palette-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+}
+.palette-backdrop {
+  animation: palette-fade 0.2s ease-out;
+}
+.palette-panel {
+  animation: palette-in 0.28s var(--ease-out-expo);
+}
+@media (prefers-reduced-motion: reduce) {
+  .palette-backdrop,
+  .palette-panel {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Calendly popup: the custom cursor can't follow into the iframe and
+   sits below Calendly's overlay, so use the system cursor while it's open.
+   ------------------------------------------------------------------ */
+.has-custom-cursor .calendly-overlay,
+.has-custom-cursor .calendly-overlay * {
+  cursor: auto !important;
+}
+.has-custom-cursor .calendly-overlay .calendly-close-overlay,
+.has-custom-cursor .calendly-overlay .calendly-popup-close {
+  cursor: pointer !important;
+}
+body:has(.calendly-overlay) .custom-cursor {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+   Contact page form: underlined fields and selectable chips
+   ------------------------------------------------------------------ */
+.contact-input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--color-line-strong);
+  background: transparent;
+  padding: 0.35rem 0 0.75rem;
+  color: var(--color-paper);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+.contact-input::placeholder {
+  color: var(--color-dim);
+}
+.contact-input:focus {
+  border-bottom-color: var(--color-ember);
+}
+.contact-input[aria-invalid="true"] {
+  border-bottom-color: rgb(252 165 165 / 0.7);
+}
+.contact-chip {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid var(--color-line-strong);
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem;
+  color: rgb(241 237 230 / 0.8);
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+.contact-chip:hover {
+  border-color: rgb(255 176 32 / 0.5);
+  color: var(--color-paper);
+}
+.contact-chip:has(input:checked) {
+  border-color: var(--color-ember);
+  background: rgb(255 176 32 / 0.12);
+  color: var(--color-ember);
+}
+.contact-chip:has(input:focus-visible) {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------
+   Home hero: ember-currents backdrop (components/hero/HeroBackground.tsx)
+   and the service deck (components/hero/HeroServices.tsx, HeroScenes.tsx).
+   HeroBackground writes these on the hero <section>, eased in one rAF loop:
+     --hero-gx / --hero-gy  vortex offset from its resting point (70% 45%)
+     --hero-ga              vortex strength (0–1)
+     --hero-px / --hero-py  pointer position across the hero (-1…1)
+   Unset (reduced motion, before hydration) they fall back to the resting state.
+   ------------------------------------------------------------------ */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Warm glow under the pointer: transform-only, so it moves on the compositor. */
+.hero-bg__glow {
+  position: absolute;
+  top: 45%;
+  left: 70%;
+  width: 52rem;
+  height: 52rem;
+  margin: -26rem 0 0 -26rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(255 176 32 / 0.11), rgb(255 140 40 / 0.04) 35%, transparent 65%);
+  opacity: var(--hero-ga, 0.45);
+  translate: var(--hero-gx, 0px) var(--hero-gy, 0px);
+  will-change: translate, opacity;
+}
+/* Ember currents canvas. Faded at the edges and kept quieter behind the headline on the left. */
+.hero-bg__field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image:
+    linear-gradient(to bottom, transparent, black 14%, black 80%, transparent),
+    linear-gradient(to right, rgb(0 0 0 / 0.32) 30%, black 58%);
+  mask-composite: intersect;
+}
+
+/* Service deck: three stacked cards, the ones behind peek out above the front one. */
+.hero-deck {
+  container-type: inline-size;
+  --card-h: 23.5rem;
+  --peek-1: 2.9rem;
+  --peek-2: 5.5rem;
+  perspective: 1400px;
+}
+@container (min-width: 28rem) {
+  .hero-deck__stage {
+    --card-h: 25rem;
+  }
+}
+.hero-deck__stage {
+  position: relative;
+  height: calc(var(--card-h) + var(--peek-2));
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--hero-py, 0) * -3.5deg)) rotateY(calc(var(--hero-px, 0) * 4.5deg));
+}
+.hero-card {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--card-h);
+  transform-origin: 50% 0;
+  transition:
+    transform 0.8s var(--ease-out-expo),
+    opacity 0.5s ease;
+}
+.hero-card[data-pos="0"] {
+  z-index: 3;
+}
+.hero-card[data-pos="1"] {
+  z-index: 2;
+  transform: translateY(calc(var(--peek-1) * -1)) scale(0.94);
+}
+.hero-card[data-pos="2"] {
+  z-index: 1;
+  transform: translateY(calc(var(--peek-2) * -1)) scale(0.88);
+}
+/* Layers drift by depth with the pointer: the front card most. */
+.hero-card__body {
+  height: 100%;
+  --depth: 1;
+  translate: calc(var(--hero-px, 0) * var(--depth) * 7px) calc(var(--hero-py, 0) * var(--depth) * 5px);
+}
+.hero-card[data-pos="1"] .hero-card__body {
+  --depth: 0.5;
+}
+.hero-card[data-pos="2"] .hero-card__body {
+  --depth: 0.2;
+}
+/* Front card leaving: drops and fades, then settles in at the back. */
+.hero-card[data-pos="2"][data-from="0"] {
+  animation: hero-card-to-back 0.9s var(--ease-out-expo) both;
+}
+@keyframes hero-card-to-back {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  40% {
+    transform: translateY(2.5rem) scale(0.97);
+    opacity: 0;
+  }
+  55% {
+    transform: translateY(calc(var(--peek-2) * -1)) scale(0.88);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(calc(var(--peek-2) * -1)) scale(0.88);
+    opacity: 1;
+  }
+}
+/* Dims the cards behind and makes them clickable; inert on the front card. */
+.hero-card__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.25rem;
+  background: var(--color-ink);
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  transition: opacity 0.6s ease;
+}
+.hero-card[data-pos="1"] .hero-card__shade {
+  opacity: 0.4;
+  pointer-events: auto;
+}
+.hero-card[data-pos="2"] .hero-card__shade {
+  opacity: 0.62;
+  pointer-events: auto;
+}
+.hero-card[data-pos="1"] .hero-card__shade:hover,
+.hero-card[data-pos="2"] .hero-card__shade:hover {
+  opacity: 0.15;
+}
+.hero-deck__progress {
+  position: absolute;
+  inset-inline: 0.9rem;
+  bottom: 0;
+  height: 1px;
+  transform-origin: left;
+  background: var(--color-ember);
+  animation-name: hero-deck-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes hero-deck-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Scenes: finished state by default; build up each time a card comes to the front. */
+.hs-ring,
+.hs-approve {
+  opacity: 0;
+}
+.hs-route {
+  stroke-dasharray: 3 2.5;
+}
+.hs-link {
+  stroke-dasharray: 1;
+}
+.hs-hit,
+.hs-radar {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hs-fill {
+  transform-origin: left;
+}
+/* Reduced motion sees the courier parked mid-route instead of riding it. */
+.hs-courier {
+  display: none;
+}
+/* Citation chips point back at the passages they came from. */
+.rag-scene [data-hit] {
+  transition: opacity 0.3s ease;
+}
+.rag-scene:has([data-cite-chip]:hover) [data-hit] {
+  opacity: 0.25;
+}
+.rag-scene:has([data-cite-chip="1"]:hover) [data-hit="1"],
+.rag-scene:has([data-cite-chip="2"]:hover) [data-hit="2"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hs-courier {
+    display: inline;
+  }
+  .hs-courier-still {
+    display: none;
+  }
+  .hero-card[data-pos="0"] .hs-pop {
+    animation: hs-pop 0.6s var(--ease-out-expo) var(--d, 0s) both;
+  }
+  .hero-card[data-pos="0"] .hs-drop {
+    animation: hs-drop 0.7s var(--ease-out-expo) var(--d, 0s) both;
+  }
+  .hero-card[data-pos="0"] .hs-check,
+  .hero-card[data-pos="0"] .hs-hit {
+    animation: hs-pop-in 0.5s var(--ease-out-expo) var(--d, 0s) both;
+  }
+  .hero-card[data-pos="0"] .hs-word {
+    animation: hs-fade 0.35s ease var(--d, 0s) both;
+  }
+  .hero-card[data-pos="0"] .hs-link {
+    animation: hs-link 0.6s var(--ease-out-expo) var(--d, 0s) both;
+  }
+  .hero-card[data-pos="0"] .hs-trace {
+    animation: hs-trace 4.2s linear 0.5s both;
+  }
+  .hero-card[data-pos="0"] .hs-approve {
+    animation: hs-approve 1.75s ease var(--d, 0s) both;
+  }
+  .hero-card[data-pos="0"] .hs-ring {
+    animation: hs-ring 2.4s ease-out 0.4s infinite;
+  }
+  .hero-card[data-pos="0"] .hs-route {
+    animation: hs-march 1.1s linear infinite;
+  }
+  .hero-card[data-pos="0"] .hs-fill {
+    animation: hs-fill 2.8s ease-in-out infinite alternate;
+  }
+  .hero-card[data-pos="0"] .hs-radar {
+    animation: hs-radar 2.6s ease-out infinite;
+  }
+  .hero-deck[data-playing="false"] :is(.hs-ring, .hs-route, .hs-fill, .hs-radar) {
+    animation-play-state: paused;
+  }
+}
+@keyframes hs-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes hs-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+}
+@keyframes hs-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes hs-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hs-link {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes hs-trace {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* Shows with its step, is pressed, then gives way to "Approved". */
+@keyframes hs-approve {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  78% {
+    opacity: 1;
+    transform: none;
+    box-shadow: 0 0 0 0 rgb(255 176 32 / 0.5);
+  }
+  55% {
+    box-shadow: 0 0 0 5px rgb(255 176 32 / 0);
+  }
+  86% {
+    opacity: 1;
+    transform: scale(0.88);
+  }
+}
+@keyframes hs-ring {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes hs-march {
+  to {
+    stroke-dashoffset: -11;
+  }
+}
+@keyframes hs-fill {
+  from {
+    transform: scaleX(0.35);
+  }
+  to {
+    transform: scaleX(1.4);
+  }
+}
+@keyframes hs-radar {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-deck__stage,
+  .hero-card__body {
+    transform: none;
+    translate: none;
+  }
+  .hero-card,
+  .hero-card__shade {
+    transition: none;
+  }
+  .hero-card[data-pos="2"][data-from="0"] {
+    animation: none;
+  }
+}
+.hero-scene {
+  font-size: 10px;
+}
+@container (min-width: 28rem) {
+  .hero-scene {
+    font-size: 11.5px;
   }
 }
