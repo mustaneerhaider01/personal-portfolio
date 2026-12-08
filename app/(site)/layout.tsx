@@ -37,6 +37,9 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
     : profile.profilePic?.asset
       ? profile.profilePic
       : profile.heroImage;
+  const avatarImage = avatar?.asset ? (
+    <SanityImage src={avatar} alt="" width={128} height={128} sizes="64px" className="size-full object-cover" />
+  ) : null;
 
   return (
     <ChatProvider faqs={content.faqs.slice(0, CHAT_FAQ_LIMIT)}>
@@ -54,11 +57,9 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         <Footer content={content} />
       </div>
       <ChatLauncher label={`Ask my AI about ${profile.firstName}`}>
-        {avatar?.asset && (
-          <SanityImage src={avatar} alt="" width={128} height={128} sizes="64px" className="size-full object-cover" />
-        )}
+        {avatarImage}
       </ChatLauncher>
-      <ChatPanel firstName={profile.firstName} />
+      <ChatPanel firstName={profile.firstName} avatar={avatarImage} />
       <CommandPalette items={buildSearchIndex(content)} />
       <CustomCursor />
       <SpotlightTracker />

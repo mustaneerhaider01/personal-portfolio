@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUp, RotateCcw, Sparkles, Square, X } from "lucide-react";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import { CHAT_LIMITS } from "@/lib/chat/types";
 import type { Faq } from "@/lib/content";
@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { useChat } from "./ChatProvider";
 import { Markdown } from "./Markdown";
 
-export function ChatPanel({ firstName }: { firstName: string }) {
+export function ChatPanel({ firstName, avatar }: { firstName: string; avatar?: ReactNode }) {
   const { open, setOpen, messages, status, ask, askFaq, stop, reset, faqs, draft, setDraft, inputRef, goToAnchor } =
     useChat();
   const listRef = useRef<HTMLDivElement>(null);
@@ -47,7 +47,7 @@ export function ChatPanel({ firstName }: { firstName: string }) {
       data-state={open ? "open" : "closed"}
       data-testid="chat-panel"
       className={cn(
-        "fixed z-50 flex flex-col bg-ink-2 text-paper",
+        "fixed z-50 flex flex-col bg-ink-chat text-paper",
         // Phones: full-screen sheet.
         // Closed is also visibility: hidden, so resizing across the md breakpoint (where the closed
         // state changes from faded to slid-out) can never flash the panel. Visibility only transitions
@@ -57,21 +57,26 @@ export function ChatPanel({ firstName }: { firstName: string }) {
           ? "visible translate-y-0 opacity-100 transition-[transform,translate,scale,opacity]"
           : "pointer-events-none invisible translate-y-6 opacity-0 transition-[transform,translate,scale,opacity,visibility]",
         // md+: a column on the right that the page makes room for.
-        "md:inset-y-0 md:right-0 md:left-auto md:w-(--chat-w) md:border-l md:border-line md:opacity-100",
+        "md:inset-y-0 md:right-0 md:left-auto md:w-(--chat-w) md:border-l md:border-line-strong md:opacity-100",
         open ? "md:translate-x-0" : "md:translate-x-full md:translate-y-0",
         "motion-reduce:transition-none",
       )}
     >
-      <header className="flex items-center gap-3 border-b border-line px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-        <div className="relative grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-ember to-ember-deep text-ink">
-          <Sparkles className="size-4" aria-hidden />
-          <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-ink-2 bg-moss" />
+      <header className="flex items-center gap-3 border-b border-line-strong px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-gold-deep bg-ink-3 text-ember">
+          {avatar ?? <Sparkles className="size-4" aria-hidden />}
         </div>
         <div className="min-w-0 flex-1">
           <h2 id={titleId} className="truncate font-display text-base font-semibold">
-            Ask about {firstName}
+            {firstName}&apos;s AI assistant
           </h2>
-          <p className="truncate text-xs text-mist">Answers come from this site only</p>
+          <p className="flex items-start gap-1.5 text-xs leading-snug text-mist">
+            <span
+              aria-hidden
+              className="mt-[0.4em] size-1.5 shrink-0 animate-soft-pulse rounded-full bg-gold motion-reduce:animate-none"
+            />
+            Answers instantly · {firstName} replies within a day
+          </p>
         </div>
         {messages.length > 0 && (
           <button
@@ -105,10 +110,10 @@ export function ChatPanel({ firstName }: { firstName: string }) {
       >
         {messages.length === 0 ? (
           <div className="flex flex-col gap-5">
-            <div className="rounded-2xl border border-line bg-white/2 p-4 text-sm leading-relaxed text-mist">
+            <div className="rounded-2xl border border-line-strong bg-ink-chat-deep p-4 text-sm leading-relaxed text-paper/70">
               <p>
-                Hi! I&apos;m an AI assistant trained on {firstName}&apos;s portfolio. Ask about experience, projects,
-                skills or services, or pick a question below.
+                Hi! I&apos;m {firstName}&apos;s AI assistant. Tell me what you&apos;re building and I&apos;ll point you to his
+                most relevant work, or answer anything about his services and availability.
               </p>
             </div>
             <FaqList faqs={faqs} onPick={askFaq} />
@@ -127,8 +132,8 @@ export function ChatPanel({ firstName }: { firstName: string }) {
                     className={cn(
                       "max-w-[88%] text-sm leading-relaxed",
                       message.role === "user"
-                        ? "rounded-2xl rounded-br-md bg-paper px-3.5 py-2.5 text-ink"
-                        : "rounded-2xl rounded-bl-md border border-line bg-white/3 px-3.5 py-2.5 text-paper/90",
+                        ? "rounded-2xl rounded-br-md bg-ember px-3.5 py-2.5 text-ink"
+                        : "rounded-2xl rounded-bl-md border border-line-strong bg-ink-chat-deep px-3.5 py-2.5 text-paper/70",
                     )}
                   >
                     {message.role === "assistant" ? (
@@ -154,7 +159,7 @@ export function ChatPanel({ firstName }: { firstName: string }) {
         )}
       </div>
 
-      <div className="border-t border-line px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="border-t border-line-strong px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {messages.length > 0 && remainingFaqs.length > 0 && (
           <div className="mask-fade-x -mx-3 mb-2.5 flex gap-2 overflow-x-auto px-3 scrollbar-none">
             {remainingFaqs.map((faq) => (
@@ -163,7 +168,7 @@ export function ChatPanel({ firstName }: { firstName: string }) {
                 type="button"
                 onClick={() => askFaq(faq)}
                 disabled={streaming}
-                className="chip shrink-0 transition-colors hover:border-ember/50 hover:text-paper"
+                className="chip shrink-0 border-line-strong bg-ink-chat-deep text-paper/70 transition-colors hover:border-ember/50"
               >
                 {faq.question}
               </button>
@@ -175,7 +180,7 @@ export function ChatPanel({ firstName }: { firstName: string }) {
             event.preventDefault();
             submit();
           }}
-          className="flex items-end gap-2 rounded-2xl border border-line bg-ink-3 p-1.5 pl-3.5 transition-colors focus-within:border-ember/50"
+          className="flex items-end gap-2 rounded-2xl border border-line-strong bg-ink-chat-deep p-1.5 pl-3.5 transition-colors focus-within:border-ember/50"
         >
           <label htmlFor="chat-input" className="sr-only">
             Your question
@@ -194,7 +199,7 @@ export function ChatPanel({ firstName }: { firstName: string }) {
               }
             }}
             placeholder={`Ask about ${firstName}'s work…`}
-            className="max-h-40 min-h-9 flex-1 resize-none bg-transparent py-2 text-[0.95rem] text-paper outline-none placeholder:text-dim md:text-sm"
+            className="max-h-40 min-h-9 flex-1 resize-none bg-transparent py-2 text-[0.95rem] text-paper/70 outline-none placeholder:text-dim md:text-sm"
             data-testid="chat-input"
           />
           {streaming ? (
@@ -219,17 +224,18 @@ export function ChatPanel({ firstName }: { firstName: string }) {
           )}
         </form>
         <p className="mt-2 px-1 text-center text-[0.68rem] text-dim">
-          AI can make mistakes. Prefer a human?{" "}
+          Replies are AI-generated and may not be exact. For quotes, timelines or commitments,{" "}
           <a
             href="/contact"
             onClick={(event) => {
               event.preventDefault();
               goToAnchor("/contact");
             }}
-            className="text-mist underline underline-offset-2 hover:text-paper"
+            className="transition-colors hover:text-paper hover:underline hover:underline-offset-2"
           >
-            Contact {firstName}
+            talk to {firstName} directly
           </a>
+          .
         </p>
       </div>
     </aside>
@@ -247,7 +253,7 @@ function FaqList({ faqs, onPick }: { faqs: Faq[]; onPick: (faq: Faq) => void }) 
             <button
               type="button"
               onClick={() => onPick(faq)}
-              className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-white/2 px-4 py-3 text-left text-sm text-paper/90 transition-colors hover:border-ember/40 hover:bg-white/4"
+              className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-line-strong bg-ink-chat-deep px-4 py-3 text-left text-sm text-paper/70 transition-colors hover:border-ember/40"
             >
               {faq.question}
               <ArrowUp

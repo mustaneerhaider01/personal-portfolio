@@ -18,7 +18,7 @@ export function renderOgImage({ eyebrow, title, subtitle, footer, imageUrl }: Pr
         width: "100%",
         height: "100%",
         display: "flex",
-        background: "#09090b",
+        background: "#0d0d0f",
         color: "#f1ede6",
         fontFamily: "sans-serif",
         position: "relative",
@@ -33,7 +33,7 @@ export function renderOgImage({ eyebrow, title, subtitle, footer, imageUrl }: Pr
           height: 720,
           borderRadius: 9999,
           background:
-            "radial-gradient(circle at 35% 30%, #ffcf6b 0%, #ff7a1a 25%, rgba(58,22,6,0.9) 55%, rgba(9,9,11,0) 72%)",
+            "radial-gradient(circle at 35% 30%, #ffcf6b 0%, #ff7a1a 25%, rgba(58,22,6,0.9) 55%, rgba(13,13,15,0) 72%)",
           display: "flex",
         }}
       />

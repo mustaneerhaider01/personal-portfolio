@@ -34,13 +34,6 @@ export function ChatLauncher({ label, children }: { label: string; children: Rea
         <span className="absolute inline-flex size-full animate-ping rounded-full bg-gold opacity-60 motion-reduce:hidden" />
         <span className="relative inline-flex size-4 rounded-full border-2 border-ink bg-gold" />
       </span>
-      {/* Hover / focus hint on pointer devices */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 right-[calc(100%+0.75rem)] hidden -translate-y-1/2 translate-x-1 rounded-full border border-line-strong bg-ink-2/95 px-3 py-1.5 text-sm whitespace-nowrap text-paper opacity-0 backdrop-blur transition-[opacity,transform,translate,scale] duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 md:block"
-      >
-        Ask my AI
-      </span>
     </button>
   );
 }

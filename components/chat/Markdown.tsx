@@ -73,7 +73,7 @@ function inline(text: string, onAnchor?: OnAnchor): ReactNode[] {
   return text.split(TOKEN).map((part, index) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <strong key={index} className="font-semibold text-paper">
+        <strong key={index} className="font-semibold">
           {part.slice(2, -2)}
         </strong>
       );
