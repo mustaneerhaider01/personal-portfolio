@@ -205,7 +205,7 @@ const STEPS: Step[] = [
   { tool: "shopify.get_order", result: "#48213 · delivered Mar 3 · $34.00", delay: 0.5 },
   { tool: "policy.search", result: "Damaged in 30 days → full refund", delay: 1.2 },
   { tool: "stripe.refund", result: "$34.00 to Visa ••42", delay: 1.9, approval: true },
-  { tool: "gmail.reply", result: "Sent to Sara, with tracking for a new one", delay: 4.3 },
+  { tool: "gmail.reply", result: "Sent to Hamza, with tracking for a new one", delay: 4.3 },
 ];
 
 function AgentScene() {
@@ -218,10 +218,10 @@ function AgentScene() {
         </p>
         <div className="mt-1.5 flex items-center gap-1.5">
           <span className="grid size-[2em] shrink-0 place-items-center rounded-full bg-[#c46a4a]/30 text-[0.85em] font-semibold text-paper">
-            SK
+            HM
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[0.92em] font-medium text-paper">Sara Khan</span>
+            <span className="block truncate text-[0.92em] font-medium text-paper">Hamza Malik</span>
             <span className="block truncate text-[0.78em] text-dim">2 min ago</span>
           </span>
         </div>
