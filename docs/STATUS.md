@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-08, as of `f0aac58` (PR #1)._
+_Last updated: 2026-12-09, with the hero background change on top of `550a6f3`._
 
 This is Mustaneer Haider's portfolio site. It presents his work and brings in client work through four services, a chat assistant, a contact form and call booking. It's built with Next.js 16, React 19 and Tailwind 4, the content is in Sanity, and it's hosted on Vercel. How the code fits together is described in [CLAUDE.md](../CLAUDE.md).
 
@@ -13,7 +13,7 @@ The revamp is done and merged to `main` (PR #1, 2026-12-08). It replaced the 202
 | Area | What exists | Where |
 | --- | --- | --- |
 | Home page | Hero, About, Services, Work, Experience, contact call-to-action | `app/(site)/page.tsx`, `components/sections/` |
-| Hero | "Ember currents" canvas: particles that swirl around the pointer. A service deck with an illustrated scene per service that advances on its own. One still frame when reduced motion is on. | `components/hero/` |
+| Hero | "Process" canvas: faint UI pieces drift, then act out the front deck card's process (Apps builds a page from components, Agents calls tools in order with an approval pause, RAG retrieves and cites chunks). Hover names a piece; clicking empty space runs the next process there. A service deck with an illustrated scene per service that advances on its own. One still frame when reduced motion is on. | `components/hero/HeroProcess.tsx`, `components/hero/` |
 | Service pages | Four: web & mobile apps, AI agents, RAG, LLM integrations. Intro, scope, process, outcomes, FAQ, call to action. | `app/(site)/services/[slug]/`, `components/services/` |
 | Project pages | One page per Sanity project | `app/(site)/projects/[slug]/` |
 | Contact page | Form sent with EmailJS from the browser (asks for budget, timeline and needs). Inline Calendly scheduler. Local time. | `app/(site)/contact/`, `components/contact/` |
@@ -39,6 +39,7 @@ Change these only on purpose, and record the change here.
 
 ## Known limitations
 
+- On mid-size screens (around 1470 px wide) the hero has little free space, so a background process can sit partly behind the headline.
 - The chat rate limiter is in memory, per server instance, so on serverless it isn't a global limit. Moving it to Redis (e.g. Upstash) would make it global.
 - Sanity Live only works on origins listed in Sanity's CORS settings. A new domain, or a port other than localhost:3000, has to be added there.
 
@@ -50,6 +51,7 @@ _Nothing planned yet._
 
 Newest first. One line per major change.
 
+- **2026-12-09**: Hero background replaced: "ember currents" gave way to a canvas that acts out the front service card's process (build, agent tool calls, retrieval). The old `HeroBackground.tsx` is kept for reverting.
 - **2026-12-08**: Revamp (PR #1). Rebuilt on Next.js 16. All content moved to Sanity. New hero. Four service pages, including the new LLM integrations service. AI chat, command palette, Calendly booking, SEO/GEO, Playwright suite.
 - **2023–2026-11**: The original portfolio (Next.js + Sanity), with responsiveness fixes along the way.
 

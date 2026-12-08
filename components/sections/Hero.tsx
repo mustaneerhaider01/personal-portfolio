@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { BookCallButton } from "@/components/booking/BookCallButton";
 import { HeadlineFit } from "@/components/hero/HeadlineFit";
-import { HeroBackground } from "@/components/hero/HeroBackground";
+import { HeroProcess } from "@/components/hero/HeroProcess";
 import { DECK } from "@/components/hero/HeroScenes";
 import { HeroServices, type HeroCard } from "@/components/hero/HeroServices";
 import { accent } from "@/components/ui/Accent";
@@ -33,8 +33,8 @@ export function Hero({ content }: { content: SiteContent }) {
         aria-hidden
         className="pointer-events-none absolute -top-1/5 left-1/2 size-240 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,140,40,0.07),transparent_60%)]"
       />
-      {/* Ember currents: always flowing; the cursor is a vortex, a click blows a burst outward. */}
-      <HeroBackground />
+      {/* UI pieces drift, then act out the front deck card's process: build a page, run an agent, retrieve. */}
+      <HeroProcess />
 
       <div className="hero-exit container-page relative grid min-h-[calc(100svh-var(--header-h))] grid-cols-1 items-center gap-14 py-12 @5xl:grid-cols-[minmax(0,1fr)_minmax(0,25.5rem)] @5xl:gap-10 @5xl:py-16 @7xl:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] @7xl:gap-16">
         <div className="relative z-10 flex flex-col items-start gap-7">
