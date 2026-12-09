@@ -3,7 +3,12 @@ import { Fragment } from "react";
 
 import { cn } from "@/lib/utils";
 
-type Crumb = { label: string; href?: string };
+type Crumb = {
+  label: string;
+  href?: string;
+  /** Closes a case study back into its card on the home page (components/projects/ProjectTransitions.tsx). */
+  back?: boolean;
+};
 
 const VARIANTS = {
   /** Uppercase, tracked: page headers (services, contact). */
@@ -37,7 +42,15 @@ export function Breadcrumbs({
             {index > 0 && <li aria-hidden>/</li>}
             {item.href ? (
               <li>
-                <Link href={item.href} className={styles.link}>
+                <Link
+                  href={item.href}
+                  className={styles.link}
+                  {...(item.back && {
+                    scroll: false,
+                    transitionTypes: ["project-close"],
+                    "data-project-back": "",
+                  })}
+                >
                   {item.label}
                 </Link>
               </li>

@@ -1,6 +1,7 @@
 import { ProjectsIcon } from "@sanity/icons/Projects";
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { PROJECT_VISUALS } from "../../lib/options";
 import { altField } from "../objects/imageWithAlt";
 
 export const projectType = defineType({
@@ -24,9 +25,18 @@ export const projectType = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: "visual",
+      title: "Visual",
+      type: "string",
+      description:
+        "The animated scene on the project's card and at the top of its case study. Leave empty to pick one from the title and summary.",
+      options: { list: [...PROJECT_VISUALS], layout: "radio" },
+    }),
+    defineField({
       name: "image",
-      title: "Image",
+      title: "Screenshot",
       type: "image",
+      description: "Not shown on the site. Used for link previews (Open Graph) and search engines.",
       options: { hotspot: true },
       fields: [altField],
     }),

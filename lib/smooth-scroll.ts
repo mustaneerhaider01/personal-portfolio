@@ -19,3 +19,12 @@ export function scrollToElement(target: Element) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 }
+
+/** Jump to a scroll position at once, keeping Lenis in step. */
+export function jumpTo(y: number) {
+  window.scrollTo({ top: y, behavior: "instant" });
+  if (!lenis) return;
+  // Lenis caches the page height; after a route change it would clamp to the old page's.
+  lenis.resize();
+  lenis.scrollTo(y, { immediate: true, force: true });
+}

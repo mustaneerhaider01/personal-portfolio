@@ -15,6 +15,7 @@ const projectProjection = /* groq */ `{
   "slug": slug.current,
   summary,
   linkToBuild,
+  visual,
   "image": image${imageProjection},
   "technologies": technologies[]->${skillProjection}
 }`;

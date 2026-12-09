@@ -4,7 +4,7 @@ import { cache } from "react";
 
 import type { SITE_CONTENT_QUERY_RESULT } from "@/sanity.types";
 import { sanityFetch } from "@/sanity/lib/live";
-import { SKILL_CATEGORIES } from "@/sanity/lib/options";
+import { PROJECT_VISUALS, SKILL_CATEGORIES } from "@/sanity/lib/options";
 import { SITE_CONTENT_QUERY } from "@/sanity/lib/queries";
 
 import { SERVICE_SLUGS } from "./site";
@@ -23,7 +23,12 @@ type RawProfile = NonNullable<Raw["profile"]>;
 
 type SkillCategory = (typeof SKILL_CATEGORIES)[number]["value"];
 export type Skill = RawSkill & { category: SkillCategory };
-export type Project = Omit<Raw["projects"][number], "technologies"> & { technologies: Skill[] };
+export type ProjectVisualKind = (typeof PROJECT_VISUALS)[number]["value"];
+export type Project = Omit<Raw["projects"][number], "technologies" | "visual"> & {
+  technologies: Skill[];
+  /** The animated scene for the card and case-study hero: from Sanity, or inferred. */
+  visual: ProjectVisualKind;
+};
 export type Experience = Omit<Raw["experiences"][number], "technologies"> & { technologies: Skill[] };
 export type Profile = Omit<RawProfile, "heroIntro" | "deliveryProcess"> & {
   firstName: string;
@@ -79,6 +84,25 @@ function toService(service: RawService): Service {
   };
 }
 
+/** Checked in order against the title and summary when a project has no visual set. */
+const VISUAL_HINTS: Array<[RegExp, ProjectVisualKind]> = [
+  [/\bmcp\b|\bai agents?\b|\bllms?\b|\brag\b|chatbot|\bai assistants?\b/i, "agent"],
+  [/\bmaps?\b|geospatial|leaflet|tracker/i, "map"],
+  [/\bcourses?\b|\blessons?\b|learning/i, "lessons"],
+  [/\bstreaming\b|movies?\b|video|\bfilms?\b|music|podcast/i, "media"],
+  [/react native|\bexpo\b|\bmobile\b|\bios\b|android/i, "mobile"],
+  [/\bbuilder\b|customi[sz]e|configurator/i, "layers"],
+];
+
+function toProject(project: Raw["projects"][number]): Project {
+  const text = `${project.title} ${project.summary}`;
+  return {
+    ...project,
+    technologies: (project.technologies ?? []).map(toSkill),
+    visual: project.visual ?? VISUAL_HINTS.find(([pattern]) => pattern.test(text))?.[1] ?? "dashboard",
+  };
+}
+
 function normalizeContent(raw: Raw): SiteContent {
   if (!raw.profile) throw new Error("Sanity has no pageInfo document. Create the Profile in /studio.");
   return {
@@ -93,7 +117,7 @@ function normalizeContent(raw: Raw): SiteContent {
       ...experience,
       technologies: (experience.technologies ?? []).map(toSkill),
     })),
-    projects: raw.projects.map((project) => ({ ...project, technologies: (project.technologies ?? []).map(toSkill) })),
+    projects: raw.projects.map(toProject),
     skills: raw.skills.map(toSkill),
     services: raw.services.map(toService),
     faqs: raw.faqs,

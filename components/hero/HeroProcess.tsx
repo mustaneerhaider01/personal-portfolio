@@ -240,6 +240,8 @@ const paper = (a: number) => `rgb(236 226 210 / ${a})`;
 
 /** Draw one piece centred on the origin. k: ember tone 0–1. b: "rendered" 0–1. t: seconds. */
 function drawPiece(ctx: CanvasRenderingContext2D, kind: Kind, w: number, h: number, k: number, b: number, t: number) {
+  // A run laid out before the canvas had a size can ask for negative sizes; roundRect throws on those.
+  if (w <= 0 || h <= 0) return;
   // Light grey at rest, warming to ember as the piece is picked, hovered or built.
   const r = Math.round(206 + 49 * k);
   const g = Math.round(206 - 30 * k);

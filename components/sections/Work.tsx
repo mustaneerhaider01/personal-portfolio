@@ -1,3 +1,4 @@
+import { WorkReturn } from "@/components/projects/ProjectTransitions";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { Project } from "@/lib/content";
@@ -8,6 +9,7 @@ export function Work({ projects }: { projects: Project[] }) {
   const [featured, ...rest] = projects;
   return (
     <section id="work" aria-labelledby="work-title" className="border-t border-divider">
+      <WorkReturn />
       <div className="container-page section-y">
         <SectionHeading
           id="work-title"

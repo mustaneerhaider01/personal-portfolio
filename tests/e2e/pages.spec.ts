@@ -346,6 +346,61 @@ test.describe("accessibility preferences", () => {
     await expect(deck).toHaveAttribute("data-active", "rag");
     expect(consoleErrors).toEqual([]);
   });
+
+  test("reduced motion keeps project visuals still", async ({ page, consoleErrors }) => {
+    const running = (selector: string) =>
+      page.locator(selector).evaluate((root) =>
+        root.getAnimations({ subtree: true }).filter((animation) => animation.playState === "running").length,
+      );
+
+    await page.goto("/");
+    const card = page.locator("#work article").first();
+    await card.scrollIntoViewIfNeeded();
+    await expect(card.locator(".pv")).toHaveAttribute("data-inview", "");
+    expect(await running("#work")).toBe(0);
+
+    await card.locator("a[href^='/projects/']").click();
+    await page.waitForURL(/\/projects\//);
+    await expect(page.locator("article .pv")).toBeVisible();
+    expect(await running("article .pv")).toBe(0);
+    expect(consoleErrors).toEqual([]);
+  });
+});
+
+test("work cards show animated visuals, not screenshots or tech stacks", async ({ page, consoleErrors }) => {
+  await page.goto("/");
+  const cards = page.locator("#work article");
+  await cards.first().scrollIntoViewIfNeeded();
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(0);
+  await expect(cards.locator("svg[data-kind]")).toHaveCount(count);
+  await expect(cards.locator("img")).toHaveCount(0);
+  await expect(cards.getByRole("list", { name: "Technologies" })).toHaveCount(0);
+
+  // Visuals play while on screen and pause once scrolled away.
+  const visual = cards.first().locator(".pv");
+  await expect(visual).toHaveAttribute("data-playing", "true");
+  await page.locator("footer").scrollIntoViewIfNeeded();
+  await expect(visual).toHaveAttribute("data-playing", "false");
+
+  // Opening a case study runs a view transition: the card's scene grows into the page's hero.
+  await cards.first().scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    const start = document.startViewTransition.bind(document);
+    (window as unknown as { vtTypes: string[] }).vtTypes = [];
+    document.startViewTransition = ((arg: StartViewTransitionOptions) => {
+      (window as unknown as { vtTypes: string[] }).vtTypes.push(...(arg?.types ?? []));
+      return start(arg);
+    }) as typeof document.startViewTransition;
+  });
+  await cards.first().locator("a[href^='/projects/']").click();
+  await page.waitForURL(/\/projects\//);
+  expect(await page.evaluate(() => (window as unknown as { vtTypes: string[] }).vtTypes)).toContain("project-open");
+  await expect(page.locator("article .pv svg[data-kind]")).toBeVisible();
+  // No screenshots on the case study; the stack lives here instead of on the card.
+  await expect(page.locator("article img")).toHaveCount(0);
+  await expect(page.getByText("Built with")).toBeVisible();
+  expect(consoleErrors).toEqual([]);
 });
 
 test.describe("mobile navigation", () => {
@@ -598,4 +653,41 @@ test("wheel scrolling glides and section links ease into place", async ({ page, 
   await page.keyboard.press("ControlOrMeta+k");
   await expect(page.locator(".palette-list")).toHaveAttribute("data-lenis-prevent");
   expect(consoleErrors).toEqual([]);
+});
+
+test.describe("closing a case study", () => {
+  const recordTypes = (page: Page) =>
+    page.evaluate(() => {
+      const start = document.startViewTransition.bind(document);
+      (window as unknown as { vtTypes: string[] }).vtTypes = [];
+      document.startViewTransition = ((arg: StartViewTransitionOptions) => {
+        (window as unknown as { vtTypes: string[] }).vtTypes.push(...(arg?.types ?? []));
+        return start(arg);
+      }) as typeof document.startViewTransition;
+    });
+  const types = (page: Page) => page.evaluate(() => (window as unknown as { vtTypes: string[] }).vtTypes);
+
+  const openThirdCard = async (page: Page) => {
+    await page.goto("/");
+    const card = page.locator("#work article").nth(2);
+    await card.scrollIntoViewIfNeeded();
+    await card.locator("a[href^='/projects/']").click();
+    await page.waitForURL(/\/projects\//);
+    await expect(page.locator("article .pv")).toBeVisible();
+    return card;
+  };
+
+  for (const via of ["browser Back", "Work breadcrumb"] as const) {
+    test(`${via} shrinks the page back into its card`, async ({ page, consoleErrors }) => {
+      const card = await openThirdCard(page);
+      await recordTypes(page);
+      if (via === "browser Back") await page.goBack();
+      else await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Work" }).click();
+      await page.waitForURL((url) => url.pathname === "/");
+      await expect.poll(() => types(page)).toContain("project-close");
+      // Back where it was opened: the card is on screen.
+      await expect(card).toBeInViewport();
+      expect(consoleErrors).toEqual([]);
+    });
+  }
 });

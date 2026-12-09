@@ -1208,3 +1208,366 @@ body:has(.calendly-overlay) .custom-cursor {
     font-size: 11.5px;
   }
 }
+
+/* ------------------------------------------------------------------
+   Project visuals: the animated scenes on Work cards and case-study heroes
+   (components/projects/ProjectVisual.tsx). Scenes are drawn finished, which is
+   what reduced motion sees. VisualFrame sets [data-inview] once (cards only)
+   and [data-playing] while on screen.
+   pv-s1…s6 tell a story in steps over one --pv-cycle, then start over.
+   ------------------------------------------------------------------ */
+.pv {
+  --pv-cycle: 10s;
+}
+.pv-backdrop {
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 45%, rgb(255 176 32 / 0.07), transparent 70%),
+    linear-gradient(#18181b, #111113);
+}
+.pv-pulse,
+.pv-bar,
+.pv-fill {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pv-bar {
+  transform-origin: bottom;
+}
+.pv-fill {
+  transform-origin: left;
+}
+.pv-pulse {
+  opacity: 0;
+}
+.pv-draw {
+  stroke-dasharray: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pv[data-inview] .pv-in {
+    animation: pv-in 0.9s var(--ease-out-expo) var(--d, 0s) both;
+  }
+  .pv-s1 {
+    animation: pv-s1 var(--pv-cycle) var(--ease-out-expo) infinite;
+  }
+  .pv-s2 {
+    animation: pv-s2 var(--pv-cycle) var(--ease-out-expo) infinite;
+  }
+  .pv-s3 {
+    animation: pv-s3 var(--pv-cycle) var(--ease-out-expo) infinite;
+  }
+  .pv-s4 {
+    animation: pv-s4 var(--pv-cycle) var(--ease-out-expo) infinite;
+  }
+  .pv-s5 {
+    animation: pv-s5 var(--pv-cycle) var(--ease-out-expo) infinite;
+  }
+  .pv-s6 {
+    animation: pv-s6 var(--pv-cycle) var(--ease-out-expo) infinite;
+  }
+  .pv-pulse {
+    animation: pv-pulse 2.6s ease-out var(--d, 0s) infinite;
+  }
+  .pv-bar {
+    animation: pv-bar 3.2s ease-in-out var(--d, 0s) infinite alternate;
+  }
+  .pv-fill {
+    animation: pv-fill 3s ease-in-out var(--d, 0s) infinite alternate;
+  }
+  .pv-draw {
+    animation: pv-draw 5s ease-in-out infinite;
+  }
+  .pv-hop {
+    animation: pv-hop 7.5s var(--ease-out-expo) infinite;
+  }
+  .pv-scroll-x {
+    animation: pv-scroll-x var(--pv-dur, 30s) linear infinite var(--pv-dir, normal);
+  }
+  .pv-scroll-y {
+    animation: pv-scroll-y var(--pv-dur, 14s) linear infinite;
+  }
+  .pv-float {
+    animation: pv-float 4.5s ease-in-out var(--d, 0s) infinite alternate;
+  }
+  .pv[data-playing="false"] * {
+    animation-play-state: paused;
+  }
+}
+@keyframes pv-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes pv-s1 {
+  0%,
+  3% {
+    opacity: 0;
+    transform: translateY(var(--pv-from, 6px));
+  }
+  9%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pv-s2 {
+  0%,
+  14% {
+    opacity: 0;
+    transform: translateY(var(--pv-from, 6px));
+  }
+  20%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pv-s3 {
+  0%,
+  26% {
+    opacity: 0;
+    transform: translateY(var(--pv-from, 6px));
+  }
+  32%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pv-s4 {
+  0%,
+  38% {
+    opacity: 0;
+    transform: translateY(var(--pv-from, 6px));
+  }
+  44%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pv-s5 {
+  0%,
+  50% {
+    opacity: 0;
+    transform: translateY(var(--pv-from, 6px));
+  }
+  56%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pv-s6 {
+  0%,
+  62% {
+    opacity: 0;
+    transform: translateY(var(--pv-from, 6px));
+  }
+  68%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pv-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+@keyframes pv-bar {
+  from {
+    transform: scaleY(0.55);
+  }
+}
+@keyframes pv-fill {
+  from {
+    transform: scaleX(0.4);
+  }
+}
+@keyframes pv-draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  55%,
+  85% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+@keyframes pv-hop {
+  0%,
+  28% {
+    transform: none;
+  }
+  33%,
+  61% {
+    transform: translateX(var(--pv-step));
+  }
+  66%,
+  94% {
+    transform: translateX(calc(var(--pv-step) * 2));
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes pv-scroll-x {
+  to {
+    transform: translateX(var(--pv-dist));
+  }
+}
+@keyframes pv-scroll-y {
+  to {
+    transform: translateY(var(--pv-dist));
+  }
+}
+@keyframes pv-float {
+  to {
+    transform: translateY(-5px);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Opening and closing a case study (components/projects/ProjectTransitions.tsx).
+   Two shared elements, named by React <ViewTransition>:
+     .project-sheet  the whole card <-> the whole case-study page. Its surface
+                     eases from card (rounded, ink-2) to page (square, ink).
+     .project-morph  the card's scene <-> the page's hero, riding on top.
+   Types: "project-open" (card link), "project-close" (Work breadcrumb, "All
+   work", browser Back). Everything else on either page fades.
+   ------------------------------------------------------------------ */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.project-sheet),
+::view-transition-group(.project-morph) {
+  animation-duration: 0.8s;
+  animation-timing-function: var(--ease-out-expo);
+}
+::view-transition-group(.project-sheet) {
+  z-index: 40;
+}
+::view-transition-group(.project-morph) {
+  z-index: 50;
+  border-radius: 1.75rem;
+  overflow: clip;
+}
+
+/* The sheet: a surface that grows, with the card fading out and the page fading in on it. */
+::view-transition-image-pair(.project-sheet) {
+  overflow: clip;
+  border-radius: 1.75rem;
+  background: var(--color-ink-2);
+}
+:root:active-view-transition-type(project-open)::view-transition-image-pair(.project-sheet) {
+  animation: vt-sheet-open 0.8s var(--ease-out-expo) both;
+}
+:root:active-view-transition-type(project-close)::view-transition-image-pair(.project-sheet) {
+  animation: vt-sheet-open 0.8s var(--ease-out-expo) reverse both;
+}
+:root:active-view-transition-type(project-open)::view-transition-old(.project-sheet),
+:root:active-view-transition-type(project-close)::view-transition-old(.project-sheet) {
+  animation: vt-fade-out 0.25s ease both;
+}
+:root:active-view-transition-type(project-open)::view-transition-new(.project-sheet),
+:root:active-view-transition-type(project-close)::view-transition-new(.project-sheet) {
+  animation: vt-fade-in 0.4s ease 0.2s both;
+}
+@keyframes vt-sheet-open {
+  from {
+    border-radius: 1.75rem;
+    background-color: var(--color-ink-2);
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  }
+  to {
+    border-radius: 0;
+    background-color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+}
+
+/* The scene: both snapshots sized by height and centred, so it reads as one scene growing. */
+::view-transition-old(.project-morph),
+::view-transition-new(.project-morph) {
+  inline-size: auto;
+  block-size: 100%;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  animation-duration: 0.5s;
+}
+
+/* The rest of each page. */
+:root:active-view-transition-type(project-open)::view-transition-old(root),
+:root:active-view-transition-type(project-close)::view-transition-old(root) {
+  animation: vt-fade-out 0.3s ease both;
+}
+:root:active-view-transition-type(project-open)::view-transition-new(root),
+:root:active-view-transition-type(project-close)::view-transition-new(root) {
+  animation: vt-fade-in 0.45s ease 0.3s both;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+/* The header stays put while the page changes under it. */
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}

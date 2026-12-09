@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ChatLauncher } from "@/components/chat/ChatLauncher";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { ChatProvider } from "@/components/chat/ChatProvider";
+import { ProjectTransitions } from "@/components/projects/ProjectTransitions";
 import { CommandPalette } from "@/components/search/CommandPalette";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
@@ -56,6 +57,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer content={content} />
       </div>
+      <ProjectTransitions />
       <ChatLauncher label={`Ask my AI about ${profile.firstName}`}>
         {avatarImage}
       </ChatLauncher>

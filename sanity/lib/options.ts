@@ -18,3 +18,14 @@ export const SERVICE_ICONS = [
   { title: "RAG applications", value: "rag" },
   { title: "LLM integrations", value: "llm" },
 ] as const;
+
+/** The animated scene a project shows on its card and as its case-study hero (components/projects/). */
+export const PROJECT_VISUALS = [
+  { title: "Dashboard: boards, charts and records", value: "dashboard" },
+  { title: "AI assistant: chat with tool calls", value: "agent" },
+  { title: "Map: live data on a map", value: "map" },
+  { title: "Mobile app: a phone screen", value: "mobile" },
+  { title: "Builder: layers stacking up", value: "layers" },
+  { title: "Learning: a lesson path", value: "lessons" },
+  { title: "Media: rows of titles", value: "media" },
+] as const;
