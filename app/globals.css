@@ -236,8 +236,20 @@
   }
 }
 
+@keyframes hero-bg-exit {
+  to {
+    opacity: 0;
+  }
+}
+
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
+    /* The backdrop pieces fade a little ahead of the content, so they never outlast it. */
+    .hero-bg__field {
+      animation: hero-bg-exit linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
     /* Two columns: the whole hero recedes over the first screen of scroll. */
     @container (min-width: 64rem) {
       .hero-exit {
@@ -851,7 +863,7 @@ body:has(.calendly-overlay) .custom-cursor {
 }
 
 /* ------------------------------------------------------------------
-   Home hero: ember-currents backdrop (components/hero/HeroBackground.tsx)
+   Home hero: process backdrop (components/hero/HeroProcess.tsx)
    and the service deck (components/hero/HeroServices.tsx, HeroScenes.tsx).
    HeroBackground writes these on the hero <section>, eased in one rAF loop:
      --hero-gx / --hero-gy  vortex offset from its resting point (70% 45%)
@@ -859,13 +871,15 @@ body:has(.calendly-overlay) .custom-cursor {
      --hero-px / --hero-py  pointer position across the hero (-1…1)
    Unset (reduced motion, before hydration) they fall back to the resting state.
    ------------------------------------------------------------------ */
+/* Dark grey, blending into the page's ink at the bottom edge. */
 .hero-bg {
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  background: linear-gradient(to bottom, #19191c 80%, var(--color-ink));
 }
-/* Warm glow under the pointer: transform-only, so it moves on the compositor. */
+/* Soft neutral light under the pointer: transform-only, so it moves on the compositor. */
 .hero-bg__glow {
   position: absolute;
   top: 45%;
@@ -874,7 +888,7 @@ body:has(.calendly-overlay) .custom-cursor {
   height: 52rem;
   margin: -26rem 0 0 -26rem;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgb(255 176 32 / 0.11), rgb(255 140 40 / 0.04) 35%, transparent 65%);
+  background: radial-gradient(circle, rgb(255 255 255 / 0.035), transparent 60%);
   opacity: var(--hero-ga, 0.45);
   translate: var(--hero-gx, 0px) var(--hero-gy, 0px);
   will-change: translate, opacity;

@@ -240,12 +240,13 @@ const paper = (a: number) => `rgb(236 226 210 / ${a})`;
 
 /** Draw one piece centred on the origin. k: ember tone 0–1. b: "rendered" 0–1. t: seconds. */
 function drawPiece(ctx: CanvasRenderingContext2D, kind: Kind, w: number, h: number, k: number, b: number, t: number) {
-  const r = Math.round(236 + 19 * k);
-  const g = Math.round(226 - 50 * k);
-  const bl = Math.round(210 - 178 * k);
-  const line = `rgb(${r} ${g} ${bl} / ${0.15 + 0.7 * k})`;
-  const soft = `rgb(${r} ${g} ${bl} / ${0.11 + 0.42 * k})`;
-  const fill = k > 0.02 ? ember(0.05 * k + 0.05 * b) : paper(0.025);
+  // Light grey at rest, warming to ember as the piece is picked, hovered or built.
+  const r = Math.round(206 + 49 * k);
+  const g = Math.round(206 - 30 * k);
+  const bl = Math.round(212 - 180 * k);
+  const line = `rgb(${r} ${g} ${bl} / ${0.3 + 0.55 * k})`;
+  const soft = `rgb(${r} ${g} ${bl} / ${0.22 + 0.31 * k})`;
+  const fill = k > 0.02 ? ember(0.05 * k + 0.05 * b) : "rgb(206 206 212 / 0.04)";
   const x = -w / 2;
   const y = -h / 2;
 

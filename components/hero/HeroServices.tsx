@@ -114,7 +114,11 @@ export function HeroServices({ cards: links, className }: { cards: HeroCard[]; c
                 aria-labelledby={`${baseId}-tab-${card.icon}`}
                 aria-hidden={!front}
                 inert={!front}
-                className="hero-card__body flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-ember/30 bg-ink-2 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.95)]"
+                className={cn(
+                  "hero-card__body flex h-full flex-col overflow-hidden rounded-[1.25rem] border bg-ink-2 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.95)] transition-colors duration-500",
+                  // Only the front card is outlined in ember; the ones behind stay grey.
+                  front ? "border-ember/30" : "border-line-strong",
+                )}
               >
                 <div className="flex h-12 shrink-0 items-center gap-3 border-b border-line px-4 @md:px-5">
                   <span className="font-mono text-[0.68rem] text-ember">{pad2(index + 1)}</span>

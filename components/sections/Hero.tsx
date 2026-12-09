@@ -29,10 +29,6 @@ export function Hero({ content }: { content: SiteContent }) {
 
   return (
     <section aria-labelledby="hero-title" className="grain relative overflow-hidden pt-(--header-h)">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-1/5 left-1/2 size-240 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,140,40,0.07),transparent_60%)]"
-      />
       {/* UI pieces drift, then act out the front deck card's process: build a page, run an agent, retrieve. */}
       <HeroProcess />
 
